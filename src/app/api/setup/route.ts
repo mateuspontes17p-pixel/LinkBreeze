@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { arrumarUsuario, FORMATO_USUARIO_DO_DONO } from "@/lib/inova/cadastro";
 import { getUserCount, getUserByUsername } from "@/server/queries";
 import { hashPassword, createSession } from "@/lib/auth";
 import { createFirstUser } from "@/server/queries";
@@ -8,8 +9,11 @@ const setupSchema = z.object({
   username: z
     .string()
     .min(3, "Username must be at least 3 characters")
-    .max(32)
-    .regex(/^[a-zA-Z0-9_-]+$/, "Letters, numbers, hyphens and underscores only"),
+    .max(64)
+    .regex(
+      FORMATO_USUARIO_DO_DONO,
+      "Use um e-mail, ou um nome só com letras, números, pontos, hífens e sublinhados.",
+    ),
   password: z
     .string()
     .min(8, "Password must be at least 8 characters")
@@ -38,9 +42,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { username, password } = parsed.data;
+    const { password } = parsed.data;
+    const username = arrumarUsuario(parsed.data.username);
 
-    const existing = await getUserByUsername(username.trim());
+    const existing = await getUserByUsername(username);
     if (existing) {
       return NextResponse.json(
         { success: false, error: "Username already taken" },
@@ -51,7 +56,7 @@ export async function POST(req: NextRequest) {
     const passwordHash = await hashPassword(password);
     // Atomic first-user insert: closes the concurrent-POST setup race (the
     // getUserCount() guard above alone is a TOCTOU).
-    const user = await createFirstUser(username.trim(), passwordHash);
+    const user = await createFirstUser(username, passwordHash);
     if (!user) {
       return NextResponse.json(
         { success: false, error: "Setup has already been completed" },

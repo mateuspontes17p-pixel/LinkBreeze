@@ -17,6 +17,7 @@ import {
   getSetting,
 } from "@/server/queries";
 import { demoGuard } from "@/lib/demo-guard";
+import { arrumarUsuario, FORMATO_USUARIO_DO_DONO } from "@/lib/inova/cadastro";
 import { recordAudit } from "@/server/audit";
 import {
   type ActionResult,
@@ -40,7 +41,7 @@ const setupSchema = z.object({
     .string()
     .min(3, "Username must be at least 3 characters")
     .max(64)
-    .regex(/^[a-zA-Z0-9_.-]+$/, "Username may only contain letters, numbers, dots, hyphens and underscores"),
+    .regex(FORMATO_USUARIO_DO_DONO, "Username may only contain letters, numbers, dots, hyphens and underscores"),
   password: z
     .string()
     .min(8, "Password must be at least 8 characters")
@@ -194,8 +195,9 @@ export async function setup(formData: FormData): Promise<ActionResult> {
     return validationError(parsed.error.issues[0]?.message ?? "Invalid input");
   }
 
-  const { username, password } = parsed.data;
-  const existing = await getUserByUsername(username.trim());
+  const { password } = parsed.data;
+  const username = arrumarUsuario(parsed.data.username);
+  const existing = await getUserByUsername(username);
   if (existing) {
     return conflictError("Username already taken");
   }
@@ -205,7 +207,7 @@ export async function setup(formData: FormData): Promise<ActionResult> {
     // Atomic first-user insert — closes the concurrent-setup race the
     // getUserCount() guard above alone cannot (same shape as /api/setup).
     // Exactly one caller wins; everyone else gets the conflict below.
-    const user = await createFirstUser(username.trim(), passwordHash);
+    const user = await createFirstUser(username, passwordHash);
     if (!user) {
       return conflictError("Setup has already been completed");
     }

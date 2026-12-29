@@ -18,6 +18,15 @@ export type Conferencia =
 const TAMANHO_MAXIMO_EMAIL = 64;
 const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/** O dono da instalação entra com um e-mail ou com um nome de usuário. */
+export const FORMATO_USUARIO_DO_DONO = /^([a-zA-Z0-9_.-]+|[^\s@]+@[^\s@]+\.[^\s@]{2,})$/;
+
+/** A entrada procura o e-mail em minúsculas, então ele é guardado assim. */
+export function arrumarUsuario(texto: string): string {
+  const usuario = texto.trim();
+  return usuario.includes("@") ? usuario.toLowerCase() : usuario;
+}
+
 /** Devolve o número com DDI 55, ou null quando não parece um celular ou fixo do Brasil. */
 export function arrumarWhatsapp(texto: string): string | null {
   let numeros = texto.replace(/\D/g, "");
