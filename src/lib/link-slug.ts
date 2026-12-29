@@ -28,6 +28,15 @@ export const RESERVED_SLUGS = [
   "api",
   "sitemap.xml",
   "robots.txt",
+  // Inova Link
+  "admin",
+  "cadastro",
+  "entrar",
+  "go",
+  "inova",
+  "inovalink",
+  "screenshots",
+  "unlock",
 ] as const;
 
 /** Why a slug input was rejected — mapped to wire strings in SLUG_ERRORS. */

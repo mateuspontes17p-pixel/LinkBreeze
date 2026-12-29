@@ -177,3 +177,20 @@
 @media (prefers-reduced-motion: reduce) {
   .il-chips { scroll-behavior: auto; }
 }
+
+/* Cadastro */
+.il-cadastro { max-width: 460px; padding-top: 24px; }
+.il-formulario { display: flex; flex-direction: column; gap: 6px; margin-top: 22px; }
+.il-formulario label { font-size: 14px; font-weight: 600; margin-top: 10px; }
+.il-formulario input:not([type="checkbox"]):not([type="hidden"]) {
+  width: 100%; min-width: 0; min-height: 48px; padding: 0 12px; border: 1px solid var(--marca-linha); border-radius: 8px;
+  background: var(--marca-branco); color: var(--marca-tinta); font: inherit; font-size: 16px;
+}
+.il-campo-endereco { display: flex; flex-direction: column; gap: 4px; }
+.il-campo-endereco span { font-size: 13px; color: var(--marca-apoio); overflow-wrap: anywhere; }
+.il-dica { font-size: 13px; color: var(--marca-apoio); }
+.il-erro { font-size: 14px; font-weight: 600; color: #8a3b0c; }
+.il-formulario .il-aceite { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; color: var(--marca-apoio); margin: 14px 0; }
+.il-aceite input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; accent-color: var(--marca-verde); }
+.il-pagina .il-formulario .il-botao { width: 100%; }
+.il-pagina .il-formulario .il-botao:disabled { opacity: 0.7; cursor: default; }

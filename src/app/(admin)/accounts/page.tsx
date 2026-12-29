@@ -34,6 +34,7 @@ export default async function AccountsPage() {
   const accounts = rows.map((r) => ({
     id: r.id,
     username: r.username,
+    whatsapp: r.whatsapp,
     role: r.role,
     roleId: r.roleId,
     roleName: r.roleName,

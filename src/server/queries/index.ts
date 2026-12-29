@@ -808,6 +808,94 @@ export async function backfillPresets(): Promise<void> {
   });
 }
 
+export interface NovaContaAberta {
+  email: string;
+  senhaHash: string;
+  whatsapp: string;
+  aceitouContato: boolean;
+  endereco: string;
+  papelId: number;
+  tema: typeof themes.$inferInsert & { name: string };
+}
+
+export type ResultadoDaConta =
+  | { ok: true; user: UserRow }
+  | { ok: false; campo: "email" | "endereco" };
+
+/**
+ * Cadastro aberto: cria a conta e a página de uma vez. Se o e-mail ou o
+ * endereço já tiverem dono, nada fica gravado.
+ */
+export async function criarContaAberta(dados: NovaContaAberta): Promise<ResultadoDaConta> {
+  await ensureDefaultPage();
+  class Ocupado extends Error {
+    constructor(readonly campo: "email" | "endereco") {
+      super("ocupado");
+    }
+  }
+  try {
+    const user = await db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('inovalink.cadastro'))`);
+
+      const [criado] = await tx
+        .insert(users)
+        .values({
+          username: dados.email,
+          passwordHash: dados.senhaHash,
+          role: "owner",
+          roleId: dados.papelId,
+          whatsapp: dados.whatsapp,
+          contatoOkEm: dados.aceitouContato ? AGORA : null,
+        })
+        .onConflictDoNothing({ target: users.username })
+        .returning();
+      if (!criado) throw new Ocupado("email");
+
+      let [tema] = await tx.select().from(themes).where(eq(themes.name, dados.tema.name)).limit(1);
+      if (!tema) [tema] = await tx.insert(themes).values(dados.tema).returning();
+
+      const [{ m }] = await tx.select({ m: sql<number>`max(${pages.orderIndex})` }).from(pages);
+      const [pagina] = await tx
+        .insert(pages)
+        .values({
+          slug: dados.endereco,
+          title: dados.endereco,
+          footerText: DEFAULT_FOOTER_TEXT,
+          themeId: tema.id,
+          orderIndex: (m ?? -1) + 1,
+          isDefault: false,
+          isPublished: true,
+          userId: criado.id,
+        })
+        .onConflictDoNothing({ target: pages.slug })
+        .returning();
+      if (!pagina) throw new Ocupado("endereco");
+      return criado;
+    });
+    return { ok: true, user };
+  } catch (erro) {
+    if (erro instanceof Ocupado) return { ok: false, campo: erro.campo };
+    throw erro;
+  }
+}
+
+/** O papel de quem se cadastra sozinho: dono só da própria página. */
+export async function getPapelDeMembro(): Promise<number | null> {
+  const [papel] = await db
+    .select({ id: roles.id })
+    .from(roles)
+    .where(
+      and(
+        eq(roles.name, "Member"),
+        eq(roles.isBuiltin, true),
+        eq(roles.canManageAccounts, false),
+        eq(roles.canManageInstance, false),
+      ),
+    )
+    .limit(1);
+  return papel?.id ?? null;
+}
+
 // ─── Custom fonts (#82) ───────────────────────────────────────────────────────
 
 export type CustomFontRow = typeof customFonts.$inferSelect;
@@ -1002,7 +1090,7 @@ export async function listUsers(): Promise<UserRow[]> {
  */
 export type AccountSummaryRow = Pick<
   UserRow,
-  "id" | "username" | "role" | "status" | "createdAt" | "lastLoginAt"
+  "id" | "username" | "role" | "status" | "createdAt" | "lastLoginAt" | "whatsapp"
 > & { roleId: number | null; roleName: string | null; pageSlug: string | null };
 
 export async function listAccountSummaries(): Promise<AccountSummaryRow[]> {
@@ -1022,6 +1110,7 @@ export async function listAccountSummaries(): Promise<AccountSummaryRow[]> {
       status: users.status,
       createdAt: users.createdAt,
       lastLoginAt: users.lastLoginAt,
+      whatsapp: users.whatsapp,
       pageSlug: sql<
         string | null
       >`(select p.slug from ${pages} p where p.user_id = ${users.id} order by p.is_default desc, p.slug asc limit 1)`,

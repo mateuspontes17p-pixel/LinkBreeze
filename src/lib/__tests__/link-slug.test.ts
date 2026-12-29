@@ -85,6 +85,15 @@ describe("slugError", () => {
       "api",
       "sitemap.xml",
       "robots.txt",
+      // Inova Link
+      "admin",
+      "cadastro",
+      "entrar",
+      "go",
+      "inova",
+      "inovalink",
+      "screenshots",
+      "unlock",
     ]);
   });
 });

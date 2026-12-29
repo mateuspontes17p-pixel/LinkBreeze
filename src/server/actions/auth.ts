@@ -88,7 +88,9 @@ export async function login(formData: FormData): Promise<ActionResult> {
   }
 
   const { username, password } = parsed.data;
-  const user = await getUserByUsername(username.trim());
+  // Quem se cadastrou sozinho entra com o e-mail, que é guardado em minúsculas.
+  const nome = username.includes("@") ? username.trim().toLowerCase() : username.trim();
+  const user = await getUserByUsername(nome);
   if (!user) {
     // AB-2: run the same password-derivation work as the real path, or
     // response timing enumerates which usernames exist.

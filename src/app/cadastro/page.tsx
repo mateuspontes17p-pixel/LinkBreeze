@@ -1,22 +1,35 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+
 import "@fontsource-variable/plus-jakarta-sans";
 import "@/components/inova/inova.css";
+import { FormularioCadastro } from "@/components/inova/FormularioCadastro";
+import { getSession } from "@/lib/auth";
+import { ajustarEndereco } from "@/lib/inova/endereco";
 
 export const metadata: Metadata = { title: "Criar conta | Inova Link", robots: { index: false } };
 
-/** Lugar do cadastro aberto, que entra na próxima etapa junto com o banco. */
-export default function CadastroPage() {
+export default async function CadastroPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ handle?: string; tema?: string }>;
+}) {
+  if (await getSession()) redirect("/links");
+  const { handle, tema } = await searchParams;
+
   return (
     <div className="il-pagina" style={{ minHeight: "100vh" }}>
-      <main className="il-largura il-centro il-secao">
-        <h1>O cadastro ainda não está aberto.</h1>
-        <p className="il-subtitulo">Volte em breve para garantir o endereço da sua loja.</p>
-        <p style={{ marginTop: 22 }}>
-          <Link className="il-botao" href="/">
-            Voltar para o início
-          </Link>
+      <main className="il-largura il-secao il-cadastro">
+        <p>
+          <Link href="/">Voltar</Link>
         </p>
+        <h1>Crie a sua página</h1>
+        <p className="il-subtitulo">Salvou, publicou. De graça.</p>
+        <FormularioCadastro
+          enderecoInicial={ajustarEndereco(typeof handle === "string" ? handle : "")}
+          tema={typeof tema === "string" ? tema : ""}
+        />
       </main>
     </div>
   );

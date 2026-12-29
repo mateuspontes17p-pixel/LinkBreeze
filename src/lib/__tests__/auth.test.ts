@@ -225,6 +225,8 @@ describe("idle-clock restart at session mint (login deadlock regression)", () =>
       totpEnabled: false,
       recoveryCodes: null,
       authId: null,
+      whatsapp: "",
+      contatoOkEm: null,
       roleId: null,
       role: "admin",
       status: "active",

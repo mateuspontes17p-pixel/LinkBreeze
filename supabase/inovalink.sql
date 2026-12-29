@@ -344,6 +344,10 @@ create index on inovalink."analytics_pageviews" ("page_id", "date");
 alter table inovalink."users" add column "auth_id" uuid unique references auth.users (id) on delete cascade;
 alter table inovalink."users" alter column "password_hash" set default '';
 
+-- Contato de quem se cadastra pelo cadastro aberto.
+alter table inovalink."users" add column "whatsapp" text not null default '';
+alter table inovalink."users" add column "contato_ok_em" text collate "C";
+
 -- Trava extra: sem regra nenhuma, ninguém além do servidor passa.
 alter table inovalink."users" enable row level security;
 alter table inovalink."roles" enable row level security;

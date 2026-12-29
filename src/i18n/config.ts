@@ -27,7 +27,7 @@ export const AVAILABLE_LOCALES = [
 ] as const;
 export type AvailableLocale = (typeof AVAILABLE_LOCALES)[number];
 
-export const DEFAULT_LOCALE = "en" as const satisfies AvailableLocale;
+export const DEFAULT_LOCALE = "pt-BR" as const satisfies AvailableLocale;
 
 /** Cookie that carries the admin UI language. Set by the settings action. */
 export const LOCALE_COOKIE = "lb_locale";

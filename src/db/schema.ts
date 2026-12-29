@@ -14,6 +14,10 @@ export const users = inovalink.table("users", {
   passwordHash: text("password_hash").notNull().default(""),
   /** Login do Supabase ligado a esta conta. */
   authId: uuid("auth_id").unique(),
+  // Contato de quem se cadastrou pelo cadastro aberto (55 + DDD + número).
+  whatsapp: text("whatsapp").notNull().default(""),
+  // Quando a pessoa aceitou receber novidades; vazio = não aceitou.
+  contatoOkEm: text("contato_ok_em"),
   createdAt: text("created_at").notNull().default(AGORA),
   // #124 multi-user: role/capability + lifecycle status. NULL role (pre-124 row)
   // is treated as 'admin' in code so the bootstrapped admin is never demoted.

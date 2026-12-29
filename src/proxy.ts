@@ -48,6 +48,7 @@ const PROTECTED_PREFIXES = [
 ];
 
 const PUBLIC_EXACT = new Set([
+  "/cadastro",
   "/login",
   "/setup",
   "/api/track",
@@ -57,6 +58,7 @@ const PUBLIC_EXACT = new Set([
 
 // Admin-reserved paths (never served as public link slugs)
 const ADMIN_RESERVED = new Set([
+  "/cadastro",
   "/login",
   "/setup",
   "/invite",

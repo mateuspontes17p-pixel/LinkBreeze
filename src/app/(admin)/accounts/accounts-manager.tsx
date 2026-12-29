@@ -351,6 +351,9 @@ export function AccountsManager({
                   <span className="text-xs text-muted-foreground">
                     {a.pageSlug ? `/${a.pageSlug}` : t("noPage")}
                   </span>
+                  {a.whatsapp ? (
+                    <span className="text-xs text-muted-foreground">WhatsApp +{a.whatsapp}</span>
+                  ) : null}
                 </div>
 
                 <Badge variant={a.role === "admin" ? "default" : "outline"}>

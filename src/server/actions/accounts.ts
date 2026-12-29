@@ -51,6 +51,7 @@ function publicAccount(u: {
   status: string;
   createdAt: string;
   lastLoginAt: string | null;
+  whatsapp?: string;
   pageSlug?: string | null;
 }) {
   return {
@@ -62,6 +63,7 @@ function publicAccount(u: {
     status: u.status,
     createdAt: u.createdAt,
     lastLoginAt: u.lastLoginAt,
+    whatsapp: u.whatsapp ?? "",
     pageSlug: u.pageSlug ?? null,
   };
 }
