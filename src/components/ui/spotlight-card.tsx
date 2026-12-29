@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 export function SpotlightCard({
   children,
   className,
-  glowColor = "83, 63, 214", // #533fd6 in RGB
+  glowColor = "31, 78, 61", // #1f4e3d in RGB
   spotlightRadius = 300,
   ...props
 }: {

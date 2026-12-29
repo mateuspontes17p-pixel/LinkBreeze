@@ -72,6 +72,7 @@ const ja: Messages = {
   },
 
   login: {
+    createAccount: "No account yet? Create one",
     title: "サインイン",
     subtitle: "サインインして LinkBreeze ページを管理",
     username: "ユーザー名",

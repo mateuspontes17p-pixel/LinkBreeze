@@ -72,6 +72,7 @@ const ar: Messages = {
   },
 
   login: {
+    createAccount: "No account yet? Create one",
     title: "تسجيل الدخول",
     subtitle: "سجّل الدخول لإدارة صفحتك على LinkBreeze",
     username: "اسم المستخدم",

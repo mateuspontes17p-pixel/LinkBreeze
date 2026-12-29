@@ -72,6 +72,7 @@ const zh: Messages = {
   },
 
   login: {
+    createAccount: "No account yet? Create one",
     title: "登录",
     subtitle: "登录以管理你的 LinkBreeze 页面",
     username: "用户名",

@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { createSession, hashPassword } from "@/lib/auth";
 import { demoGuard } from "@/lib/demo-guard";
 import { conferirCadastro, type CampoDoCadastro } from "@/lib/inova/cadastro";
-import { temaDoModelo } from "@/lib/inova/tema-da-conta";
+import { TEMA_DA_MARCA } from "@/lib/inova/tema-da-conta";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/rate-limit-ip";
 import { recordAudit } from "@/server/audit";
@@ -53,7 +53,7 @@ export async function criarContaAction(formData: FormData): Promise<ResultadoDoC
     aceitouContato: formData.get("aceitaContato") === "on",
     endereco,
     papelId,
-    tema: temaDoModelo(String(formData.get("tema") ?? "")),
+    tema: TEMA_DA_MARCA,
   });
   if (!resultado.ok) {
     return resultado.campo === "email"

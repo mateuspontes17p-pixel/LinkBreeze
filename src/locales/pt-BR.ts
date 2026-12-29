@@ -72,6 +72,7 @@ const ptBR: Messages = {
   },
 
   login: {
+    createAccount: "Não tem conta? Criar agora",
     title: "Entrar",
     subtitle: "Faça login para gerenciar sua página Inova Link",
     username: "E-mail ou usuário",

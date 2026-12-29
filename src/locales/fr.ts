@@ -72,6 +72,7 @@ const fr: Messages = {
   },
 
   login: {
+    createAccount: "No account yet? Create one",
     title: "Connexion",
     subtitle: "Connectez-vous pour gérer votre page LinkBreeze",
     username: "Nom d'utilisateur",

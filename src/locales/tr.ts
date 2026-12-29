@@ -72,6 +72,7 @@ const tr: Messages = {
   },
 
   login: {
+    createAccount: "No account yet? Create one",
     title: "Giriş yap",
     subtitle: "LinkBreeze sayfanı yönetmek için giriş yap",
     username: "Kullanıcı adı",

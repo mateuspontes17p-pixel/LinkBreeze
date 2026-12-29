@@ -50,12 +50,3 @@ export function problemaDoEndereco(endereco: string): string | null {
   if (RESERVADOS.has(endereco)) return "Esse endereço é usado pelo sistema. Escolha outro.";
   return null;
 }
-
-/** Endereço do cadastro levando o nome e o modelo escolhidos. */
-export function urlDoCadastro(endereco?: string, modelo?: string): string {
-  const q = new URLSearchParams();
-  if (endereco) q.set("handle", endereco);
-  if (modelo) q.set("tema", modelo);
-  const texto = q.toString();
-  return texto ? `/cadastro?${texto}` : "/cadastro";
-}

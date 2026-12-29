@@ -189,6 +189,9 @@ export function LoginForm({
             <Button type="submit" className="w-full" disabled={isPending}>
               {isPending ? t("submitPending") : t("submit")}
             </Button>
+            <Link href="/cadastro" className="text-sm font-medium text-primary hover:underline">
+              {t("createAccount")}
+            </Link>
             <Link
               href="/"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"

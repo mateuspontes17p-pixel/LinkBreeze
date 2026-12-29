@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { arrumarWhatsapp, conferirCadastro } from "@/lib/inova/cadastro";
-import { temaDoModelo } from "@/lib/inova/tema-da-conta";
-import { MODELOS } from "@/lib/inova/modelos";
+import { TEMA_DA_MARCA } from "@/lib/inova/tema-da-conta";
 
 const BOM = { endereco: "Papelaria da Bia", email: "Bia@Exemplo.com ", whatsapp: "(43) 99999-0000", senha: "segredo123" };
 
@@ -33,10 +32,8 @@ describe("cadastro do Inova Link: campos", () => {
   });
 });
 
-describe("cadastro do Inova Link: tema do modelo", () => {
-  it("todo modelo da vitrine tem um tema", () => {
-    for (const modelo of MODELOS) expect(temaDoModelo(modelo.slug).name).toBeTruthy();
-    expect(temaDoModelo("minimal-light").backgroundValue).toBeTruthy();
-    expect(temaDoModelo("inexistente").name).toBe("Verde-Esmeralda");
+describe("cadastro do Inova Link: tema da conta nova", () => {
+  it("é claro, com o verde da marca", () => {
+    expect(TEMA_DA_MARCA).toMatchObject({ mode: "light", backgroundValue: "#ffffff", primaryColor: "#1f4e3d" });
   });
 });

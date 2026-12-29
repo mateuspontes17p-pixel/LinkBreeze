@@ -44,7 +44,7 @@ export default async function AdminLayout({
       <div
         lang={htmlLang}
         dir={dir}
-        className="min-h-dvh w-full dark"
+        className="lb-painel min-h-dvh w-full"
       >
         <AuroraBackground />
         {inner}
@@ -82,7 +82,7 @@ export default async function AdminLayout({
       <div
         lang={htmlLang}
         dir={dir}
-        className="dark relative min-h-dvh bg-background text-foreground"
+        className="lb-painel relative min-h-dvh bg-background text-foreground"
       >
         <AuroraBackground />
         {/* Full-bleed row: sidebar anchors to the left edge instead of floating

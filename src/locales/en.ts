@@ -80,6 +80,7 @@ const en = {
   },
 
   login: {
+    createAccount: "No account yet? Create one",
     title: "Sign in",
     subtitle: "Sign in to manage your LinkBreeze page",
     username: "Username",

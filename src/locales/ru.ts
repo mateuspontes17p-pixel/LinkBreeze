@@ -72,6 +72,7 @@ const ru: Messages = {
   },
 
   login: {
+    createAccount: "No account yet? Create one",
     title: "Вход",
     subtitle: "Войдите, чтобы управлять своей страницей LinkBreeze",
     username: "Имя пользователя",

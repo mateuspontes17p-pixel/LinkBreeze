@@ -24,7 +24,6 @@ function formulario(troca: Record<string, string> = {}) {
     email: "bia@exemplo.com",
     whatsapp: "43999990000",
     senha: "segredo123",
-    tema: "verde-esmeralda",
     ...troca,
   };
   for (const [nome, valor] of Object.entries(campos)) dados.set(nome, valor);
@@ -50,7 +49,7 @@ describe("criarContaAction", () => {
     const pagina = (await getPageBySlug("papelaria-da-bia"))!;
     expect(pagina).toMatchObject({ userId: conta.id, isPublished: true, isDefault: false });
     const [tema] = await db.select().from(schema.themes).where(eq(schema.themes.id, pagina.themeId!));
-    expect(tema.name).toBe("Verde-Esmeralda");
+    expect(tema.name).toBe("Inova Claro");
     expect(sessao).toHaveBeenCalledWith(conta.id, "bia@exemplo.com");
   });
 
