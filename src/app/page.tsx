@@ -1,17 +1,18 @@
-import { redirect } from "next/navigation";
-import { getDefaultPage, getUserCount } from "@/server/queries";
+import type { Metadata } from "next";
+import { PaginaPrincipal } from "@/components/inova/PaginaPrincipal";
 
-export const dynamic = "force-dynamic";
+const titulo = "Inova Link | A página de links da sua loja";
+const descricao =
+  "Reúna WhatsApp, Pix, endereço, redes e produtos da sua loja em uma página rápida, com QR Code e estatísticas de cliques.";
 
-export default async function RootPage() {
-  const userCount = await getUserCount();
+export const metadata: Metadata = {
+  title: titulo,
+  description: descricao,
+  openGraph: { title: titulo, description: descricao, siteName: "Inova Link", images: ["/inova/og.png"] },
+  twitter: { card: "summary_large_image", title: titulo, description: descricao, images: ["/inova/og.png"] },
+};
 
-  // First-run: send to setup wizard.
-  if (userCount === 0) {
-    redirect("/setup");
-  }
-
-  // Multi-page: redirect to the default page's slug.
-  const defaultPage = await getDefaultPage();
-  redirect(`/${defaultPage.slug}`);
+/** Página principal pública: não depende de banco nem de sessão. */
+export default function RootPage() {
+  return <PaginaPrincipal />;
 }

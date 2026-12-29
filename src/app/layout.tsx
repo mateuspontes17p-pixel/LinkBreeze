@@ -504,7 +504,7 @@ export async function generateMetadata(): Promise<Metadata> {
     // headers() not available at build time — keep the localhost fallback.
   }
 
-  // Root layout always uses the default LinkBreeze favicon.
+  // Root layout always uses the default Inova Link favicon.
   // Per-page favicons are set in the public route's generateMetadata().
   const icons: Metadata["icons"] = {
     icon: [
@@ -515,32 +515,23 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 
   return {
-    title: "LinkBreeze — Self-hosted link-in-bio",
-    description:
-      "Self-hosted link-in-bio platform with analytics, QR codes, and themes. The open-source Linktree alternative.",
+    title: "Inova Link",
+    description: "A página de links da sua loja.",
     metadataBase: new URL(origin),
-    authors: [
-      { name: "LinkBreeze", url: "https://linkbreeze.omnirise.dev" },
-      { name: "OmniRise", url: "https://omnirise.dev" },
-    ],
-    creator: "LinkBreeze",
-    publisher: "LinkBreeze",
-    applicationName: "LinkBreeze",
+    applicationName: "Inova Link",
     icons,
     manifest: "/site.webmanifest",
     openGraph: {
-      title: "LinkBreeze — Self-hosted link-in-bio",
-      description: "The open-source Linktree alternative you own.",
-      siteName: "LinkBreeze",
-      images: ["/banner.png"],
+      title: "Inova Link",
+      description: "A página de links da sua loja.",
+      siteName: "Inova Link",
+      images: ["/inova/og.png"],
     },
     twitter: {
       card: "summary_large_image",
-      title: "LinkBreeze — Self-hosted link-in-bio",
-      description: "The open-source Linktree alternative you own.",
-      images: ["/banner.png"],
-      site: "@OmniRise00",
-      creator: "@OmniRise00",
+      title: "Inova Link",
+      description: "A página de links da sua loja.",
+      images: ["/inova/og.png"],
     },
   };
 }
@@ -552,7 +543,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="pt-BR"
       className={`${clashDisplay.variable} ${satoshi.variable} ${geistMono.variable} ${inter.variable} ${poppins.variable} ${playfair.variable} ${jetbrains.variable} ${spaceGrotesk.variable} ${dmSans.variable} ${lora.variable} ${bebas.variable} ${sora.variable} ${outfit.variable} ${pressStart2P.variable} ${nunito.variable} ${montserrat.variable} ${caveat.variable} ${pacifico.variable} ${abrilFatface.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">

@@ -1,15 +1,19 @@
 {
-  "name": "LinkBreeze",
-  "short_name": "LinkBreeze",
-  "description": "Self-hosted link-in-bio platform with analytics, QR codes, and themes.",
+  "name": "Inova Link",
+  "short_name": "Inova Link",
+  "description": "A página de links da sua loja.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f0c29",
-  "theme_color": "#0f0c29",
-  "categories": ["productivity", "social", "business"],
-  "lang": "en",
+  "background_color": "#f4f1ea",
+  "theme_color": "#1f4e3d",
+  "categories": [
+    "productivity",
+    "social",
+    "business"
+  ],
+  "lang": "pt-BR",
   "dir": "ltr",
   "icons": [
     {
@@ -35,15 +39,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/screenshots/Public-Page.jpeg",
-      "sizes": "1080x1920",
-      "type": "image/jpeg",
-      "form_factor": "narrow",
-      "label": "Public link page"
     }
   ]
 }
