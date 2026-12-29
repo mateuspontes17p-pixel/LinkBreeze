@@ -17,9 +17,9 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { ajustarEndereco, PREFIXO_ENDERECO } from "@/lib/inova/endereco";
 import { criarContaAction, type ResultadoDoCadastro } from "@/server/actions/cadastro";
 
-export function FormularioCadastro() {
+export function FormularioCadastro({ enderecoInicial = "" }: { enderecoInicial?: string }) {
   const router = useRouter();
-  const [endereco, setEndereco] = useState("");
+  const [endereco, setEndereco] = useState(enderecoInicial);
   const [erro, setErro] = useState<Extract<ResultadoDoCadastro, { ok: false }> | null>(null);
   const [enviando, iniciar] = useTransition();
 
