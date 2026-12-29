@@ -224,6 +224,7 @@ describe("idle-clock restart at session mint (login deadlock regression)", () =>
       totpSecret: null,
       totpEnabled: false,
       recoveryCodes: null,
+      authId: null,
       roleId: null,
       role: "admin",
       status: "active",

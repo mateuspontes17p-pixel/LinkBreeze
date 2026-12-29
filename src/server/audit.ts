@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { and, desc, eq, lt, or, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/db";
+import { agoraMenos } from "@/db/datas";
 import { auditLog } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { getSetting } from "@/server/queries";
@@ -156,7 +157,7 @@ export async function sweepAuditRetention(): Promise<void> {
   const days = Number(await getSetting("auditRetentionDays")) || 90;
   await db
     .delete(auditLog)
-    .where(lt(auditLog.createdAt, sql`datetime('now', ${`-${days} days`})`));
+    .where(lt(auditLog.createdAt, agoraMenos(days)));
 }
 
 /**
@@ -246,7 +247,7 @@ export async function listAuditEntries(filters: AuditFilters = {}): Promise<{
     conds.push(sql`lower(${auditLog.ip}) LIKE ${`%${filters.ip.toLowerCase()}%`}`);
   }
   if (filters.sinceDays != null) {
-    conds.push(sql`${auditLog.createdAt} >= datetime('now', ${`-${filters.sinceDays} days`})`);
+    conds.push(sql`${auditLog.createdAt} >= ${agoraMenos(filters.sinceDays)}`);
   }
   if (filters.before) {
     // Compound cursor: same-second entries are common (bulk admin edits), so

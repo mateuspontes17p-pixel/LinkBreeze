@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/db";
+import { AGORA, agoraMenos } from "@/db/datas";
 import {
   users,
   settings,
@@ -126,8 +127,12 @@ export async function ensureDefaultPage(): Promise<PageRow> {
       isDefault: true,
       isPublished: true,
     })
+    .onConflictDoNothing({ target: pages.slug })
     .returning();
-  return inserted[0];
+  if (inserted[0]) return inserted[0];
+  // Outra consulta criou a página no mesmo instante.
+  const [criada] = await db.select().from(pages).where(eq(pages.slug, slug)).limit(1);
+  return criada;
 }
 
 export async function getAllPages(): Promise<PageRow[]> {
@@ -178,7 +183,7 @@ export interface CreatePageInput {
  * to ship with an empty footer — set it explicitly at creation time.
  * Existing pages with an empty footer are left alone (may be deliberate).
  */
-export const DEFAULT_FOOTER_TEXT = "Powered by LinkBreeze";
+export const DEFAULT_FOOTER_TEXT = "Inova Link";
 
 export async function createPage(data: CreatePageInput): Promise<PageRow> {
   await ensureDefaultPage();
@@ -245,9 +250,9 @@ export interface UpdatePageInput {
 export async function updatePage(id: number, data: UpdatePageInput): Promise<void> {
   // If marking as default, un-default all others in the same transaction.
   if (data.isDefault) {
-    db.transaction((tx) => {
-      tx.update(pages).set({ isDefault: false }).run();
-      tx.update(pages).set(data).where(eq(pages.id, id)).run();
+    await db.transaction(async (tx) => {
+      await tx.update(pages).set({ isDefault: false });
+      await tx.update(pages).set(data).where(eq(pages.id, id));
     });
   } else {
     await db.update(pages).set(data).where(eq(pages.id, id));
@@ -259,36 +264,36 @@ export async function deletePage(id: number, wipe = false): Promise<void> {
   if (!target) return;
   if (target.isDefault) throw new Error("Cannot delete the default page");
 
-  db.transaction((tx) => {
+  await db.transaction(async (tx) => {
     if (wipe) {
       // Hard delete: links (their click analytics cascade), sections, then the page.
-      tx.delete(links).where(eq(links.pageId, id)).run();
+      await tx.delete(links).where(eq(links.pageId, id));
     } else {
       // Keep mode: move links to the default page (sections don't transfer).
       // The default page always exists (schema invariant), so assert it.
-      const def = tx.select({ id: pages.id }).from(pages).where(eq(pages.isDefault, true)).limit(1).get();
+      const def = (await tx.select({ id: pages.id }).from(pages).where(eq(pages.isDefault, true)).limit(1))[0];
       if (!def) throw new Error("No default page found to move links to");
-      tx.update(links).set({ pageId: def.id, sectionId: null }).where(eq(links.pageId, id)).run();
+      await tx.update(links).set({ pageId: def.id, sectionId: null }).where(eq(links.pageId, id));
     }
     // Clear pageId on analytics rows (keep historical data, disassociate page).
-    tx.update(analyticsPageviews).set({ pageId: null }).where(eq(analyticsPageviews.pageId, id)).run();
-    tx.delete(linkSections).where(eq(linkSections.pageId, id)).run();
-    tx.delete(pages).where(eq(pages.id, id)).run();
+    await tx.update(analyticsPageviews).set({ pageId: null }).where(eq(analyticsPageviews.pageId, id));
+    await tx.delete(linkSections).where(eq(linkSections.pageId, id));
+    await tx.delete(pages).where(eq(pages.id, id));
   });
 }
 
 export async function reorderPages(orderedIds: number[]): Promise<void> {
   if (orderedIds.length === 0) return;
-  db.transaction((tx) => {
+  await db.transaction(async (tx) => {
     for (let i = 0; i < orderedIds.length; i++) {
-      tx.update(pages).set({ orderIndex: i }).where(eq(pages.id, orderedIds[i])).run();
+      await tx.update(pages).set({ orderIndex: i }).where(eq(pages.id, orderedIds[i]));
     }
   });
 }
 
 // ─── Links ────────────────────────────────────────────────────────────────────
 
-const nowExpr = sql`datetime('now')`;
+const nowExpr = AGORA;
 
 export async function getActiveLinks(pageId?: number): Promise<LinkRow[]> {
   const conditions = [
@@ -494,15 +499,12 @@ export async function updateLink(
   // cta_slug_map.slug fires (a concurrent save claimed the same slug between
   // the caller's pre-check and this write), the link update rolls back too
   // and the error surfaces to the caller like any other failure.
-  // better-sqlite3 is synchronous — an async callback throws "Transaction
-  // function cannot return a promise" (v1.6.5 regression, #4f4392a class).
-  // Keep the callback sync and drive statements with .run().
-  db.transaction((tx) => {
-    tx.update(links).set(data).where(eq(links.id, id)).run();
+  await db.transaction(async (tx) => {
+    await tx.update(links).set(data).where(eq(links.id, id));
     // /go slug-map sync, atomic with the update (migration 0049). Only
     // ctaConfig write paths carry the key; A/B and activation toggles skip.
     if (data.ctaConfig !== undefined) {
-      syncCtaSlugMapTx(tx, id, data.ctaConfig ?? null);
+      await syncCtaSlugMapTx(tx, id, data.ctaConfig ?? null);
     }
   });
 }
@@ -517,9 +519,9 @@ export async function deleteLink(id: number): Promise<void> {
 export async function reorderLinks(orderedIds: number[]): Promise<void> {
   if (orderedIds.length === 0) return;
   // Batch all updates in a single transaction so reorder is atomic and fast.
-  db.transaction((tx) => {
+  await db.transaction(async (tx) => {
     for (let i = 0; i < orderedIds.length; i++) {
-      tx.update(links).set({ orderIndex: i }).where(eq(links.id, orderedIds[i])).run();
+      await tx.update(links).set({ orderIndex: i }).where(eq(links.id, orderedIds[i]));
     }
   });
 }
@@ -606,20 +608,19 @@ export async function updateSection(
  * enforce foreign keys unless PRAGMA foreign_keys=ON.
  */
 export async function deleteSection(id: number): Promise<void> {
-  db.transaction((tx) => {
-    tx.update(links).set({ sectionId: null }).where(eq(links.sectionId, id)).run();
-    tx.delete(linkSections).where(eq(linkSections.id, id)).run();
+  await db.transaction(async (tx) => {
+    await tx.update(links).set({ sectionId: null }).where(eq(links.sectionId, id));
+    await tx.delete(linkSections).where(eq(linkSections.id, id));
   });
 }
 
 export async function reorderSections(orderedIds: number[]): Promise<void> {
   if (orderedIds.length === 0) return;
-  db.transaction((tx) => {
+  await db.transaction(async (tx) => {
     for (let i = 0; i < orderedIds.length; i++) {
-      tx.update(linkSections)
+      await tx.update(linkSections)
         .set({ orderIndex: i })
-        .where(eq(linkSections.id, orderedIds[i]))
-        .run();
+        .where(eq(linkSections.id, orderedIds[i]));
     }
   });
 }
@@ -638,18 +639,16 @@ export async function reorderPageContent(
   sectionOrder: number[],
 ): Promise<void> {
   if (linkOrder.length === 0 && sectionOrder.length === 0) return;
-  db.transaction((tx) => {
+  await db.transaction(async (tx) => {
     for (let i = 0; i < sectionOrder.length; i++) {
-      tx.update(linkSections)
+      await tx.update(linkSections)
         .set({ orderIndex: i })
-        .where(eq(linkSections.id, sectionOrder[i]))
-        .run();
+        .where(eq(linkSections.id, sectionOrder[i]));
     }
     for (let i = 0; i < linkOrder.length; i++) {
-      tx.update(links)
+      await tx.update(links)
         .set({ orderIndex: i, sectionId: linkOrder[i].sectionId })
-        .where(eq(links.id, linkOrder[i].id))
-        .run();
+        .where(eq(links.id, linkOrder[i].id));
     }
   });
 }
@@ -712,9 +711,9 @@ export async function getPagesUsingTheme(themeId: number): Promise<{ id: number;
 export async function setActiveTheme(id: number): Promise<void> {
   // Single transaction: deactivate all, then activate the target. If the
   // process crashes between them, the whole operation rolls back.
-  db.transaction((tx) => {
-    tx.update(themes).set({ isActive: false }).run();
-    tx.update(themes).set({ isActive: true }).where(eq(themes.id, id)).run();
+  await db.transaction(async (tx) => {
+    await tx.update(themes).set({ isActive: false });
+    await tx.update(themes).set({ isActive: true }).where(eq(themes.id, id));
   });
 }
 
@@ -766,20 +765,26 @@ export async function themeNameExists(name: string): Promise<boolean> {
 export async function deleteTheme(id: number): Promise<void> {
   const row = await getThemeById(id);
   if (row?.isPreset) throw new Error("Built-in preset themes cannot be deleted");
-  await db.transaction((tx) => {
+  await db.transaction(async (tx) => {
     // Release any pages still pinned to this theme so no dangling themeId
     // survives; those pages fall back to the globally active theme.
-    tx.update(pages).set({ themeId: null }).where(eq(pages.themeId, id)).run();
-    tx.delete(themes).where(eq(themes.id, id)).run();
+    await tx.update(pages).set({ themeId: null }).where(eq(pages.themeId, id));
+    await tx.delete(themes).where(eq(themes.id, id));
   });
 }
 
 /** Seed a set of attractive preset themes if the table is empty. */
 export async function seedThemesIfEmpty(): Promise<void> {
-  const count = await db.select({ c: sql<number>`count(*)` }).from(themes);
+  const count = await db.select({ c: sql<number>`count(*)::int` }).from(themes);
   if ((count[0]?.c ?? 0) > 0) return;
 
-  await db.insert(themes).values(PRESETS);
+  // Trava de transação: várias telas abrindo juntas não repetem os modelos.
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('inovalink.temas'))`);
+    const agora = await tx.select({ c: sql<number>`count(*)::int` }).from(themes);
+    if ((agora[0]?.c ?? 0) > 0) return;
+    await tx.insert(themes).values(PRESETS);
+  });
 }
 
 /**
@@ -789,15 +794,18 @@ export async function seedThemesIfEmpty(): Promise<void> {
  * migration. Never touches existing rows — user edits are safe.
  */
 export async function backfillPresets(): Promise<void> {
-  const rows = await db
-    .select({ name: themes.name })
-    .from(themes)
-    .where(eq(themes.isPreset, true));
-  const existing = new Set(rows.map((r) => r.name));
-  const missing = PRESETS.filter((p) => !existing.has(p.name));
-  if (missing.length === 0) return;
+  const faltando = async (executor: Pick<typeof db, "select">) => {
+    const rows = await executor.select({ name: themes.name }).from(themes).where(eq(themes.isPreset, true));
+    const existing = new Set(rows.map((r) => r.name));
+    return PRESETS.filter((p) => !existing.has(p.name));
+  };
+  if ((await faltando(db)).length === 0) return;
 
-  await db.insert(themes).values(missing);
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('inovalink.temas'))`);
+    const missing = await faltando(tx);
+    if (missing.length) await tx.insert(themes).values(missing);
+  });
 }
 
 // ─── Custom fonts (#82) ───────────────────────────────────────────────────────
@@ -857,19 +865,17 @@ export async function deleteCustomFont(
 ): Promise<{ affectedThemes: string[] }> {
   const affected = await getThemesUsingCustomFont(fontId);
   const ref = `custom:${fontId}`;
-  db.transaction((tx) => {
+  await db.transaction(async (tx) => {
     // Site font refs reset to Inter (the default); card font refs reset
     // to "" (cards inherit the site font again). A theme with the deleted
     // font in both columns gets each reset independently.
-    tx.update(themes)
+    await tx.update(themes)
       .set({ fontFamily: "inter" })
-      .where(eq(themes.fontFamily, ref))
-      .run();
-    tx.update(themes)
+      .where(eq(themes.fontFamily, ref));
+    await tx.update(themes)
       .set({ cardFontFamily: "" })
-      .where(eq(themes.cardFontFamily, ref))
-      .run();
-    tx.delete(customFonts).where(eq(customFonts.id, fontId)).run();
+      .where(eq(themes.cardFontFamily, ref));
+    await tx.delete(customFonts).where(eq(customFonts.id, fontId));
   });
   return { affectedThemes: affected.map((t) => t.name) };
 }
@@ -906,7 +912,7 @@ export async function deleteSetting(key: string): Promise<void> {
 // ─── Users ────────────────────────────────────────────────────────────────────
 
 export async function getUserCount(): Promise<number> {
-  const rows = await db.select({ c: sql<number>`count(*)` }).from(users);
+  const rows = await db.select({ c: sql<number>`count(*)::int` }).from(users);
   return rows[0]?.c ?? 0;
 }
 
@@ -940,18 +946,20 @@ export async function createUser(
  * the same transaction as the insert, so exactly one caller wins. Returns
  * null when a user already exists.
  */
-export function createFirstUser(
+export async function createFirstUser(
   username: string,
   passwordHash: string,
-): UserRow | null {
-  return db.transaction((tx) => {
-    const rows = tx.select({ c: sql<number>`count(*)` }).from(users).all();
+): Promise<UserRow | null> {
+  return await db.transaction(async (tx) => {
+    // Trava da transação: duas criações ao mesmo tempo não geram dois donos.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('inovalink.primeiro_usuario'))`);
+    const rows = await tx.select({ c: sql<number>`count(*)::int` }).from(users);
     if ((rows[0]?.c ?? 0) > 0) return null;
     // #124: the bootstrap user is the instance's first ADMIN. The wizard's
     // register action passes role:'admin' explicitly; this API-setup path
     // must agree, or API-installed instances boot an 'owner' that cannot
     // administer anything (caught by live E2E).
-    return tx.insert(users).values({ username, passwordHash, role: "admin" }).returning().all()[0];
+    return (await tx.insert(users).values({ username, passwordHash, role: "admin" }).returning())[0];
   });
 }
 
@@ -1016,7 +1024,7 @@ export async function listAccountSummaries(): Promise<AccountSummaryRow[]> {
       lastLoginAt: users.lastLoginAt,
       pageSlug: sql<
         string | null
-      >`(select p.slug from pages p where p.user_id = ${users.id} order by p.is_default desc, p.slug asc limit 1)`,
+      >`(select p.slug from ${pages} p where p.user_id = ${users.id} order by p.is_default desc, p.slug asc limit 1)`,
     })
     .from(users)
     .leftJoin(roles, eq(users.roleId, roles.id))
@@ -1070,7 +1078,7 @@ export async function deleteRole(roleId: number): Promise<void> {
 }
 
 export async function countUsersWithRole(roleId: number): Promise<number> {
-  const rows = await db.select({ c: sql<number>`count(*)` }).from(users).where(eq(users.roleId, roleId));
+  const rows = await db.select({ c: sql<number>`count(*)::int` }).from(users).where(eq(users.roleId, roleId));
   return rows[0]?.c ?? 0;
 }
 
@@ -1120,7 +1128,7 @@ export async function listInstanceAdminIds(): Promise<number[]> {
 
 /** How many pages a user currently owns (pagesLimit enforcement). */
 export async function countPagesByOwner(userId: number): Promise<number> {
-  const rows = await db.select({ c: sql<number>`count(*)` }).from(pages).where(eq(pages.userId, userId));
+  const rows = await db.select({ c: sql<number>`count(*)::int` }).from(pages).where(eq(pages.userId, userId));
   return rows[0]?.c ?? 0;
 }
 
@@ -1289,7 +1297,7 @@ export async function updateUserRoleById(userId: number, roleId: number | null):
 
 /** Stamp last_login_at on a successful sign-in (local or OIDC). */
 export async function touchLastLogin(userId: number): Promise<void> {
-  await db.update(users).set({ lastLoginAt: sql`(datetime('now'))` }).where(eq(users.id, userId));
+  await db.update(users).set({ lastLoginAt: AGORA }).where(eq(users.id, userId));
 }
 
 /**
@@ -1332,7 +1340,7 @@ export async function getSessionLimitSources(userId: number): Promise<{
 
 /** Action-based idle clock: refreshed (throttled by the caller) on admin ACTIONS. */
 export async function touchUserLastSeen(userId: number): Promise<void> {
-  await db.update(users).set({ lastSeenAt: sql`(datetime('now'))` }).where(eq(users.id, userId));
+  await db.update(users).set({ lastSeenAt: AGORA }).where(eq(users.id, userId));
 }
 
 /** Per-user session override (null = inherit role/global). */
@@ -1395,9 +1403,9 @@ async function pruneAnalyticsIfDue(): Promise<void> {
   }
   const { days } = retentionCache;
   if (days <= 0) return;
-  const cutoff = sql`datetime('now', ${`-${days} days`})`;
-  db.delete(analyticsPageviews).where(lt(analyticsPageviews.createdAt, cutoff)).run();
-  db.delete(analyticsClicks).where(lt(analyticsClicks.createdAt, cutoff)).run();
+  const cutoff = agoraMenos(days);
+  await db.delete(analyticsPageviews).where(lt(analyticsPageviews.createdAt, cutoff));
+  await db.delete(analyticsClicks).where(lt(analyticsClicks.createdAt, cutoff));
 }
 
 export async function recordPageview(
@@ -1409,21 +1417,20 @@ export async function recordPageview(
 ): Promise<void> {
   // Transaction so the analytics insert and the retention-proof views
   // counter can't drift apart if one fails (mirrors recordClick).
-  db.transaction((tx) => {
-    tx.insert(analyticsPageviews).values({
+  await db.transaction(async (tx) => {
+    await tx.insert(analyticsPageviews).values({
       visitorHash,
       referrer: referrer ?? null,
       deviceType: deviceType ?? null,
       country: country ?? null,
       pageId: pageId ?? null,
-    }).run();
+    });
     // Social proof: pages.views_count is the retention-proof all-time
     // counter (the raw rows above are pruned after the retention window).
     if (pageId !== undefined) {
-      tx.update(pages)
+      await tx.update(pages)
         .set({ viewsCount: sql`${pages.viewsCount} + 1` })
-        .where(eq(pages.id, pageId))
-        .run();
+        .where(eq(pages.id, pageId));
     }
   });
   await pruneAnalyticsIfDue();
@@ -1439,22 +1446,21 @@ export async function recordClick(
 ): Promise<void> {
   // Wrap in a transaction so the analytics insert and the denormalized
   // clicksCount increment can't drift apart if one fails.
-  db.transaction((tx) => {
-    tx.insert(analyticsClicks).values({
+  await db.transaction(async (tx) => {
+    await tx.insert(analyticsClicks).values({
       linkId,
       visitorHash,
       referrer: referrer ?? null,
       eventType,
       variant,
       ctaId,
-    }).run();
+    });
     // Popup opens are analytics-only: the denormalized counter stays a pure
     // outbound-click count (#93) so the links table never inflates CTR.
     if (eventType === "click") {
-      tx.update(links)
+      await tx.update(links)
         .set({ clicksCount: sql`${links.clicksCount} + 1` })
-        .where(eq(links.id, linkId))
-        .run();
+        .where(eq(links.id, linkId));
     }
   });
   // Same opportunistic prune as pageviews, so click-heavy pages (e.g. a page
@@ -1525,20 +1531,20 @@ export async function getDashboardStats(
   const clickOnly = eq(analyticsClicks.eventType, "click");
 
   const viewsQuery = pageFilter
-    ? db.select({ c: sql<number>`count(*)` }).from(analyticsPageviews).where(and(gt(analyticsPageviews.createdAt, since), pageFilter))
-    : db.select({ c: sql<number>`count(*)` }).from(analyticsPageviews).where(gt(analyticsPageviews.createdAt, since));
+    ? db.select({ c: sql<number>`count(*)::int` }).from(analyticsPageviews).where(and(gt(analyticsPageviews.createdAt, since), pageFilter))
+    : db.select({ c: sql<number>`count(*)::int` }).from(analyticsPageviews).where(gt(analyticsPageviews.createdAt, since));
   const viewRows = await viewsQuery;
   const totalViews = viewRows[0]?.c ?? 0;
 
   const uniqueQuery = pageFilter
-    ? db.select({ c: sql<number>`count(distinct ${analyticsPageviews.visitorHash})` }).from(analyticsPageviews).where(and(gt(analyticsPageviews.createdAt, since), pageFilter))
-    : db.select({ c: sql<number>`count(distinct ${analyticsPageviews.visitorHash})` }).from(analyticsPageviews).where(gt(analyticsPageviews.createdAt, since));
+    ? db.select({ c: sql<number>`count(distinct ${analyticsPageviews.visitorHash})::int` }).from(analyticsPageviews).where(and(gt(analyticsPageviews.createdAt, since), pageFilter))
+    : db.select({ c: sql<number>`count(distinct ${analyticsPageviews.visitorHash})::int` }).from(analyticsPageviews).where(gt(analyticsPageviews.createdAt, since));
   const uniqueRows = await uniqueQuery;
   const uniqueVisitors = uniqueRows[0]?.c ?? 0;
 
   const clickQuery = clickPageFilter
-    ? db.select({ c: sql<number>`count(*)` }).from(analyticsClicks).where(and(gt(analyticsClicks.createdAt, since), clickOnly, clickPageFilter))
-    : db.select({ c: sql<number>`count(*)` }).from(analyticsClicks).where(and(gt(analyticsClicks.createdAt, since), clickOnly));
+    ? db.select({ c: sql<number>`count(*)::int` }).from(analyticsClicks).where(and(gt(analyticsClicks.createdAt, since), clickOnly, clickPageFilter))
+    : db.select({ c: sql<number>`count(*)::int` }).from(analyticsClicks).where(and(gt(analyticsClicks.createdAt, since), clickOnly));
   const clickRows = await clickQuery;
   const totalClicks = clickRows[0]?.c ?? 0;
 
@@ -1546,23 +1552,23 @@ export async function getDashboardStats(
     ? db.select({
         id: analyticsClicks.linkId,
         title: links.title,
-        clicks: sql<number>`count(*)`,
+        clicks: sql<number>`count(*)::int`,
       })
       .from(analyticsClicks)
       .innerJoin(links, eq(links.id, analyticsClicks.linkId))
       .where(and(gt(analyticsClicks.createdAt, since), clickOnly, eq(links.pageId, pageId)))
-      .groupBy(analyticsClicks.linkId)
+      .groupBy(analyticsClicks.linkId, links.title)
       .orderBy(desc(sql`count(*)`))
       .limit(5)
     : db.select({
         id: analyticsClicks.linkId,
         title: links.title,
-        clicks: sql<number>`count(*)`,
+        clicks: sql<number>`count(*)::int`,
       })
       .from(analyticsClicks)
       .innerJoin(links, eq(links.id, analyticsClicks.linkId))
       .where(and(gt(analyticsClicks.createdAt, since), clickOnly))
-      .groupBy(analyticsClicks.linkId)
+      .groupBy(analyticsClicks.linkId, links.title)
       .orderBy(desc(sql`count(*)`))
       .limit(5);
   const topLinkRows = await topLinkQuery;
@@ -1574,39 +1580,39 @@ export async function getDashboardStats(
 
   const viewsPerDayRows = pageFilter
     ? await db.select({
-        date: sql<string>`date(${analyticsPageviews.createdAt})`,
-        views: sql<number>`count(*)`,
+        date: sql<string>`substr(${analyticsPageviews.createdAt}, 1, 10)`,
+        views: sql<number>`count(*)::int`,
       })
       .from(analyticsPageviews)
       .where(and(gt(analyticsPageviews.createdAt, since), pageFilter))
-      .groupBy(sql`date(${analyticsPageviews.createdAt})`)
-      .orderBy(asc(sql`date(${analyticsPageviews.createdAt})`))
+      .groupBy(sql<string>`substr(${analyticsPageviews.createdAt}, 1, 10)`)
+      .orderBy(asc(sql<string>`substr(${analyticsPageviews.createdAt}, 1, 10)`))
     : await db.select({
-        date: sql<string>`date(${analyticsPageviews.createdAt})`,
-        views: sql<number>`count(*)`,
+        date: sql<string>`substr(${analyticsPageviews.createdAt}, 1, 10)`,
+        views: sql<number>`count(*)::int`,
       })
       .from(analyticsPageviews)
       .where(gt(analyticsPageviews.createdAt, since))
-      .groupBy(sql`date(${analyticsPageviews.createdAt})`)
-      .orderBy(asc(sql`date(${analyticsPageviews.createdAt})`));
+      .groupBy(sql<string>`substr(${analyticsPageviews.createdAt}, 1, 10)`)
+      .orderBy(asc(sql<string>`substr(${analyticsPageviews.createdAt}, 1, 10)`));
 
   const clicksPerDayRows = clickPageFilter
     ? await db.select({
-        date: sql<string>`date(${analyticsClicks.createdAt})`,
-        clicks: sql<number>`count(*)`,
+        date: sql<string>`substr(${analyticsClicks.createdAt}, 1, 10)`,
+        clicks: sql<number>`count(*)::int`,
       })
       .from(analyticsClicks)
       .where(and(gt(analyticsClicks.createdAt, since), clickOnly, clickPageFilter))
-      .groupBy(sql`date(${analyticsClicks.createdAt})`)
-      .orderBy(asc(sql`date(${analyticsClicks.createdAt})`))
+      .groupBy(sql<string>`substr(${analyticsClicks.createdAt}, 1, 10)`)
+      .orderBy(asc(sql<string>`substr(${analyticsClicks.createdAt}, 1, 10)`))
     : await db.select({
-        date: sql<string>`date(${analyticsClicks.createdAt})`,
-        clicks: sql<number>`count(*)`,
+        date: sql<string>`substr(${analyticsClicks.createdAt}, 1, 10)`,
+        clicks: sql<number>`count(*)::int`,
       })
       .from(analyticsClicks)
       .where(and(gt(analyticsClicks.createdAt, since), clickOnly))
-      .groupBy(sql`date(${analyticsClicks.createdAt})`)
-      .orderBy(asc(sql`date(${analyticsClicks.createdAt})`));
+      .groupBy(sql<string>`substr(${analyticsClicks.createdAt}, 1, 10)`)
+      .orderBy(asc(sql<string>`substr(${analyticsClicks.createdAt}, 1, 10)`));
 
   const viewsMap = new Map<string, number>();
   for (const r of viewsPerDayRows) viewsMap.set(r.date, Number(r.views));
@@ -1633,8 +1639,8 @@ export async function getPreviousStats(
   pageId?: number,
 ): Promise<{ totalViews: number; totalClicks: number }> {
   const days = range === "7d" ? 7 : range === "30d" ? 30 : 90;
-  const startShift = sql`datetime('now', ${`-${days * 2} days`})`;
-  const endShift = sql`datetime('now', ${`-${days} days`})`;
+  const startShift = agoraMenos(days * 2);
+  const endShift = agoraMenos(days);
 
   const pageFilter = pageId !== undefined ? eq(analyticsPageviews.pageId, pageId) : undefined;
   const clickPageFilter = pageId !== undefined
@@ -1642,12 +1648,12 @@ export async function getPreviousStats(
     : undefined;
 
   const viewRows = pageFilter
-    ? await db.select({ c: sql<number>`count(*)` }).from(analyticsPageviews).where(and(gt(analyticsPageviews.createdAt, startShift), lt(analyticsPageviews.createdAt, endShift), pageFilter))
-    : await db.select({ c: sql<number>`count(*)` }).from(analyticsPageviews).where(and(gt(analyticsPageviews.createdAt, startShift), lt(analyticsPageviews.createdAt, endShift)));
+    ? await db.select({ c: sql<number>`count(*)::int` }).from(analyticsPageviews).where(and(gt(analyticsPageviews.createdAt, startShift), lt(analyticsPageviews.createdAt, endShift), pageFilter))
+    : await db.select({ c: sql<number>`count(*)::int` }).from(analyticsPageviews).where(and(gt(analyticsPageviews.createdAt, startShift), lt(analyticsPageviews.createdAt, endShift)));
 
   const clickRows = clickPageFilter
-    ? await db.select({ c: sql<number>`count(*)` }).from(analyticsClicks).where(and(gt(analyticsClicks.createdAt, startShift), lt(analyticsClicks.createdAt, endShift), eq(analyticsClicks.eventType, "click"), clickPageFilter))
-    : await db.select({ c: sql<number>`count(*)` }).from(analyticsClicks).where(and(gt(analyticsClicks.createdAt, startShift), lt(analyticsClicks.createdAt, endShift), eq(analyticsClicks.eventType, "click")));
+    ? await db.select({ c: sql<number>`count(*)::int` }).from(analyticsClicks).where(and(gt(analyticsClicks.createdAt, startShift), lt(analyticsClicks.createdAt, endShift), eq(analyticsClicks.eventType, "click"), clickPageFilter))
+    : await db.select({ c: sql<number>`count(*)::int` }).from(analyticsClicks).where(and(gt(analyticsClicks.createdAt, startShift), lt(analyticsClicks.createdAt, endShift), eq(analyticsClicks.eventType, "click")));
 
   return {
     totalViews: viewRows[0]?.c ?? 0,
@@ -1698,13 +1704,13 @@ export async function getAnalyticsBreakdown(
     : gt(analyticsPageviews.createdAt, since);
 
   const [referrerRows, deviceRows, countryRows] = await Promise.all([
-    db.select({ label: analyticsPageviews.referrer, count: sql<number>`count(*)` })
+    db.select({ label: analyticsPageviews.referrer, count: sql<number>`count(*)::int` })
       .from(analyticsPageviews).where(baseWhere)
       .groupBy(analyticsPageviews.referrer).orderBy(desc(sql`count(*)`)).limit(8),
-    db.select({ label: analyticsPageviews.deviceType, count: sql<number>`count(*)` })
+    db.select({ label: analyticsPageviews.deviceType, count: sql<number>`count(*)::int` })
       .from(analyticsPageviews).where(baseWhere)
       .groupBy(analyticsPageviews.deviceType).orderBy(desc(sql`count(*)`)).limit(8),
-    db.select({ label: analyticsPageviews.country, count: sql<number>`count(*)` })
+    db.select({ label: analyticsPageviews.country, count: sql<number>`count(*)::int` })
       .from(analyticsPageviews).where(baseWhere)
       .groupBy(analyticsPageviews.country).orderBy(desc(sql`count(*)`)).limit(8),
   ]);
@@ -1726,26 +1732,26 @@ export async function getLinkStats(linkId: number, range: AnalyticsRange = "30d"
   const seriesDates = buildDaySeries(await rangeDayCount(range));
 
   const totalRows = await db
-    .select({ c: sql<number>`count(*)` })
+    .select({ c: sql<number>`count(*)::int` })
     .from(analyticsClicks)
     .where(and(eq(analyticsClicks.linkId, linkId), gt(analyticsClicks.createdAt, since), eq(analyticsClicks.eventType, "click")));
   const totalClicks = totalRows[0]?.c ?? 0;
 
   const perDayRows = await db
     .select({
-      date: sql<string>`date(${analyticsClicks.createdAt})`,
-      clicks: sql<number>`count(*)`,
+      date: sql<string>`substr(${analyticsClicks.createdAt}, 1, 10)`,
+      clicks: sql<number>`count(*)::int`,
     })
     .from(analyticsClicks)
     .where(and(eq(analyticsClicks.linkId, linkId), gt(analyticsClicks.createdAt, since), eq(analyticsClicks.eventType, "click")))
-    .groupBy(sql`date(${analyticsClicks.createdAt})`)
-    .orderBy(asc(sql`date(${analyticsClicks.createdAt})`));
+    .groupBy(sql<string>`substr(${analyticsClicks.createdAt}, 1, 10)`)
+    .orderBy(asc(sql<string>`substr(${analyticsClicks.createdAt}, 1, 10)`));
   const clicksMap = new Map<string, number>();
   for (const r of perDayRows) clicksMap.set(r.date, Number(r.clicks));
   const clicksPerDay = seriesDates.map((date) => ({ date, clicks: clicksMap.get(date) ?? 0 }));
 
   const refRows = await db
-    .select({ label: analyticsClicks.referrer, count: sql<number>`count(*)` })
+    .select({ label: analyticsClicks.referrer, count: sql<number>`count(*)::int` })
     .from(analyticsClicks)
     .where(and(eq(analyticsClicks.linkId, linkId), gt(analyticsClicks.createdAt, since), eq(analyticsClicks.eventType, "click")))
     .groupBy(analyticsClicks.referrer)
@@ -1757,7 +1763,7 @@ export async function getLinkStats(linkId: number, range: AnalyticsRange = "30d"
   // hot redirect path). Only rows with a variant label are counted, so links
   // without a test pay nothing extra in the UI beyond an empty breakdown.
   const variantRows = await db
-    .select({ variant: analyticsClicks.variant, count: sql<number>`count(*)` })
+    .select({ variant: analyticsClicks.variant, count: sql<number>`count(*)::int` })
     .from(analyticsClicks)
     .where(and(eq(analyticsClicks.linkId, linkId), gt(analyticsClicks.createdAt, since), eq(analyticsClicks.eventType, "click"), isNotNull(analyticsClicks.variant)))
     .groupBy(analyticsClicks.variant);
@@ -1778,7 +1784,7 @@ export async function getLinkStats(linkId: number, range: AnalyticsRange = "30d"
     !!link.ctaConfig || !!link.ctaLabel || !!link.containerConfig;
   const ctaRows = hasButtons
     ? await db
-        .select({ ctaId: analyticsClicks.ctaId, count: sql<number>`count(*)` })
+        .select({ ctaId: analyticsClicks.ctaId, count: sql<number>`count(*)::int` })
         .from(analyticsClicks)
         .where(and(eq(analyticsClicks.linkId, linkId), gt(analyticsClicks.createdAt, since), eq(analyticsClicks.eventType, "click"), isNotNull(analyticsClicks.ctaId)))
         .groupBy(analyticsClicks.ctaId)
@@ -2009,7 +2015,7 @@ export async function addSubscriber(
 }
 
 export async function getSubscriberCount(): Promise<number> {
-  const rows = await db.select({ c: sql<number>`count(*)` }).from(subscribers);
+  const rows = await db.select({ c: sql<number>`count(*)::int` }).from(subscribers);
   return rows[0]?.c ?? 0;
 }
 
@@ -2018,7 +2024,7 @@ export async function getAllSubscribers(): Promise<SubscriberRow[]> {
 }
 
 export async function clearSubscribers(): Promise<void> {
-  db.delete(subscribers).run();
+  await db.delete(subscribers);
 }
 
 // ─── Invitations, stage 1 (#124 follow-up) ──────────────────────────────────
@@ -2050,7 +2056,7 @@ export async function getValidInvite(tokenHash: string): Promise<InviteRow | nul
 export async function markInviteUsed(inviteId: number, userId: number): Promise<void> {
   await db
     .update(invites)
-    .set({ usedAt: sql`(datetime('now'))`, usedBy: userId })
+    .set({ usedAt: AGORA, usedBy: userId })
     .where(eq(invites.id, inviteId));
 }
 
@@ -2063,12 +2069,12 @@ export async function markInviteUsed(inviteId: number, userId: number): Promise<
 export async function claimInvite(tokenHash: string): Promise<InviteRow | null> {
   const rows = await db
     .update(invites)
-    .set({ usedAt: sql`(datetime('now'))` })
+    .set({ usedAt: AGORA })
     .where(
       and(
         eq(invites.tokenHash, tokenHash),
         isNull(invites.usedAt),
-        sql`datetime(${invites.expiresAt}) > datetime('now')`,
+        sql`${invites.expiresAt}::timestamp > timezone('utc', now())`,
       ),
     )
     .returning();
@@ -2084,5 +2090,5 @@ export async function revokeInvite(inviteId: number): Promise<void> {
 }
 
 export async function purgeExpiredInvites(): Promise<void> {
-  await db.delete(invites).where(lt(invites.expiresAt, sql`datetime('now')`));
+  await db.delete(invites).where(lt(invites.expiresAt, AGORA));
 }

@@ -41,7 +41,7 @@ export interface Modelo {
   destaque?: boolean;
 }
 
-const FONTE_TEXTO = "'Plus Jakarta Sans', var(--lb-font-dm-sans), system-ui, sans-serif";
+const FONTE_TEXTO = "'Plus Jakarta Sans Variable', var(--lb-font-dm-sans), system-ui, sans-serif";
 
 const COMUM = {
   raio: "8px",

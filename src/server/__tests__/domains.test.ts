@@ -54,11 +54,10 @@ describe("domains data layer (#85)", () => {
   it("creates a page + bindings, listing normalizes hosts", async () => {
     await cleanup();
 
-    const page = db
+    const page = (await db
       .insert(pages)
       .values({ slug: FIX_SLUG, title: "Domains test page" })
-      .returning()
-      .get();
+      .returning())[0];
     pageId = page.id;
 
     primaryId = await createDomain({

@@ -116,8 +116,8 @@ export default async function AdminLayout({
                   aria-label={t("visitSite")}
                   className="flex items-center gap-2 rounded-md transition-opacity hover:opacity-80"
                 >
-                  <Image src="/logo-mark.svg" alt="LinkBreeze" width={24} height={24} unoptimized />
-                  <span className="font-heading font-semibold">LinkBreeze</span>
+                  <Image src="/icon-192.png" alt="Inova Link" width={24} height={24} unoptimized />
+                  <span className="font-heading font-semibold">Inova Link</span>
                 </a>
               </div>
               <div className="flex items-center gap-2">

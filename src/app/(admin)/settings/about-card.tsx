@@ -43,8 +43,8 @@ async function AboutCardContent({ latestVersion }: { latestVersion: string | nul
       <CardContent className="flex flex-col gap-6">
         {/* Brand block: logo row, name row — centered, logo without background */}
         <div className="flex flex-col items-center gap-3 pt-2 text-center">
-          <Image src="/logo-mark.svg" alt="LinkBreeze" width={80} height={80} unoptimized className="size-20" />
-          <p className="font-heading text-xl font-semibold leading-none">LinkBreeze</p>
+          <Image src="/icon-192.png" alt="Inova Link" width={80} height={80} unoptimized className="size-20" />
+          <p className="font-heading text-xl font-semibold leading-none">Inova Link</p>
         </div>
 
         {/* Explore tiles */}

@@ -67,7 +67,7 @@ export function decryptSecret(stored: string): string | null {
 // ─── TOTP instance helpers ───────────────────────────────────────────────
 
 const TOTP_OPTS = {
-  issuer: "LinkBreeze",
+  issuer: "Inova Link",
   algorithm: "SHA1" as const, // authenticator-app default (Google Authenticator)
   digits: 6,
   period: 30,
@@ -90,7 +90,7 @@ export function verifyTotp(secretBase32: string, token: string): boolean {
 
 /** otpauth:// URI for the QR code (label = admin username). */
 export function otpauthUri(secretBase32: string, username: string): string {
-  return `otpauth://totp/LinkBreeze:${encodeURIComponent(username)}?issuer=LinkBreeze&secret=${secretBase32}&algorithm=SHA1&digits=6&period=30`;
+  return `otpauth://totp/Inova%20Link:${encodeURIComponent(username)}?issuer=Inova%20Link&secret=${secretBase32}&algorithm=SHA1&digits=6&period=30`;
 }
 
 // ─── Recovery codes ──────────────────────────────────────────────────────

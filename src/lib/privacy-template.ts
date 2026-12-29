@@ -137,7 +137,7 @@ export function generatePrivacyPolicy(input: PrivacyTemplateInput): string {
   sections.push(
     `## Data Controller`,
     ``,
-    `This page is powered by LinkBreeze, a self-hosted link-in-bio tool. The page owner is the data controller for any personal data collected here. LinkBreeze's developers do not have access to any data from this deployment.`,
+    `This page is powered by Inova Link. The page owner is the data controller for any personal data collected here. LinkBreeze's developers do not have access to any data from this deployment.`,
     ``,
   );
 

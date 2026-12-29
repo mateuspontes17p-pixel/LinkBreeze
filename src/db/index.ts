@@ -1,25 +1,21 @@
-import Database from "better-sqlite3";
-import { drizzle } from "drizzle-orm/better-sqlite3";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
 import * as schema from "./schema";
-import * as path from "path";
-import * as fs from "fs";
 
-const dbPath = process.env.DATABASE_PATH || path.join(process.cwd(), "data", "linkbreeze.db");
-const dbDir = path.dirname(dbPath);
+/**
+ * Conexão com o Supabase. A conexão só é aberta na primeira consulta, então o
+ * `next build` funciona sem banco. `prepare: false` é o que o pooler do
+ * Supabase em modo transação exige.
+ */
+const endereco = process.env.DATABASE_URL ?? "postgres://sem-banco:sem-banco@127.0.0.1:1/sem-banco";
 
-// Ensure the data directory exists
-if (!fs.existsSync(dbDir)) {
-  fs.mkdirSync(dbDir, { recursive: true });
-}
+const cliente = postgres(endereco, {
+  max: Number(process.env.DATABASE_POOL_MAX ?? 5),
+  prepare: false,
+  idle_timeout: 20,
+  connect_timeout: 10,
+  connection: { search_path: "inovalink" },
+});
 
-// busy_timeout: wait up to 5s instead of immediately throwing "database is locked"
-// when another connection holds the WAL lock (common during `next build` page
-// data collection with multiple workers, or during migration).
-const sqlite = new Database(dbPath, { timeout: 5000 });
-sqlite.pragma("journal_mode = WAL");
-sqlite.pragma("foreign_keys = ON");
-sqlite.pragma("busy_timeout = 5000");
-
-export const db = drizzle(sqlite, { schema });
-export { sqlite };
+export const db = drizzle(cliente, { schema });
 export { schema };

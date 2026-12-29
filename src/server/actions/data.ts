@@ -177,10 +177,10 @@ export async function clearAnalytics(): Promise<ActionResult> {
   const denied = await requireInstanceAdmin();
   if (denied) return denied;
 
-  db.transaction((tx) => {
-    tx.delete(analyticsPageviews).run();
-    tx.delete(analyticsClicks).run();
-    tx.update(links).set({ clicksCount: 0 }).run();
+  await db.transaction(async (tx) => {
+    await tx.delete(analyticsPageviews);
+    await tx.delete(analyticsClicks);
+    await tx.update(links).set({ clicksCount: 0 });
   });
 
   revalidatePath("/dashboard");

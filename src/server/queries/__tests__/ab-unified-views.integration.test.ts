@@ -14,7 +14,8 @@
  */
 import { describe, it, expect } from "vitest";
 import "./integration-setup";
-import { db, seedPage, seedLink } from "./integration-setup";
+import { consultas } from "@/db/__tests__/banco-de-teste";
+import { seedPage, seedLink } from "./integration-setup";
 import {
   getDashboardStats,
   getActiveLinks,
@@ -23,22 +24,11 @@ import {
 } from "@/server/queries";
 import { serializeAbConfig } from "@/lib/ab-test";
 
-type Session = { prepareQuery: (...args: unknown[]) => unknown };
-const session = (db as unknown as { session: Session }).session;
-const originalPrepare = session.prepareQuery;
-
+// Conta pelo registro do drizzle, que também vê o que roda dentro de transação.
 async function countQueries(fn: () => unknown): Promise<number> {
-  let count = 0;
-  session.prepareQuery = (...args: unknown[]) => {
-    count++;
-    return originalPrepare.apply(session, args);
-  };
-  try {
-    await fn();
-  } finally {
-    session.prepareQuery = originalPrepare;
-  }
-  return count;
+  const antes = consultas.total;
+  await fn();
+  return consultas.total - antes;
 }
 
 const runningConfig = serializeAbConfig({
@@ -56,9 +46,9 @@ const runningConfig = serializeAbConfig({
 
 describe("unified views stay unified (#81 E.16)", () => {
   it("topLinks shows an A/B link ONCE with combined clicks", async () => {
-    seedPage();
-    const plain = seedLink({ title: "Plain", url: "https://example.com/p" });
-    const tested = seedLink({
+    await seedPage();
+    const plain = await seedLink({ title: "Plain", url: "https://example.com/p" });
+    const tested = await seedLink({
       title: "Tested",
       url: "https://example.com/t",
       abConfig: runningConfig,
@@ -86,7 +76,7 @@ describe("unified views stay unified (#81 E.16)", () => {
     expect(baseline).toBeGreaterThanOrEqual(3); // sanity: hook saw queries
 
     for (let i = 0; i < 40; i++) {
-      const l = seedLink({
+      const l = await seedLink({
         title: `Extra ${i}`,
         url: `https://example.com/extra-${i}`,
         orderIndex: 100 + i,
@@ -109,7 +99,7 @@ describe("unified views stay unified (#81 E.16)", () => {
     // Growing the A/B population must not change either count — the lists
     // select whole rows (abConfig included) and never fan out variants.
     for (let i = 0; i < 10; i++) {
-      seedLink({
+      await seedLink({
         title: `Listed ${i}`,
         url: `https://example.com/listed-${i}`,
         orderIndex: 500 + i,

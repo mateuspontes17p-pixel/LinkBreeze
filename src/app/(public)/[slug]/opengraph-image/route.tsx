@@ -97,7 +97,7 @@ export async function GET(
     ? ((await getThemeById(page.themeId)) ?? (await getActiveTheme()))
     : await getActiveTheme();
 
-  const name = (page?.title || "LinkBreeze").slice(0, NAME_MAX_CHARS);
+  const name = (page?.title || "Inova Link").slice(0, NAME_MAX_CHARS);
   const bio = (page?.bio || "All my links in one place").slice(0, BIO_MAX_CHARS);
   const textColor = theme?.textColor || "#eceafe";
   const primary = theme?.primaryColor || "#533fd6";

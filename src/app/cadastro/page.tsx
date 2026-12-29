@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import "@fontsource-variable/plus-jakarta-sans";
 import "@/components/inova/inova.css";
 
 export const metadata: Metadata = { title: "Criar conta | Inova Link", robots: { index: false } };

@@ -13,7 +13,7 @@
   --marca-titulo: var(--lb-font-outfit), "Outfit", system-ui, sans-serif;
   background: var(--marca-areia);
   color: var(--marca-tinta);
-  font-family: "Plus Jakarta Sans", var(--lb-font-dm-sans), system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans Variable", var(--lb-font-dm-sans), system-ui, sans-serif;
   font-weight: 500;
   line-height: 1.65;
 }

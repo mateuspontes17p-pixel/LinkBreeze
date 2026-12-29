@@ -1,12 +1,20 @@
-import { sqliteTable, text, integer, real, unique, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
-import { sql } from "drizzle-orm";
+import { pgSchema, text, integer, boolean, doublePrecision, uuid, unique, type AnyPgColumn } from "drizzle-orm/pg-core";
+import { AGORA, HOJE } from "./datas";
+
+/**
+ * Tudo do Inova Link mora no esquema "inovalink" do Supabase. A estrutura é
+ * criada pelos scripts em supabase/ (não por drizzle-kit).
+ */
+export const inovalink = pgSchema("inovalink");
 
 // ─── Users ─────────────────────────────────────────────
-export const users = sqliteTable("users", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const users = inovalink.table("users", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   username: text("username").notNull().unique(),
-  passwordHash: text("password_hash").notNull(),
-  createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
+  passwordHash: text("password_hash").notNull().default(""),
+  /** Login do Supabase ligado a esta conta. */
+  authId: uuid("auth_id").unique(),
+  createdAt: text("created_at").notNull().default(AGORA),
   // #124 multi-user: role/capability + lifecycle status. NULL role (pre-124 row)
   // is treated as 'admin' in code so the bootstrapped admin is never demoted.
   role: text("role").notNull().default("owner"), // admin | owner
@@ -16,11 +24,11 @@ export const users = sqliteTable("users", {
   // totp_secret stores the AES-256-GCM ciphertext (see src/lib/two-factor.ts);
   // recovery_codes is a JSON array of bcrypt hashes of used/unused codes.
   totpSecret: text("totp_secret"),
-  totpEnabled: integer("totp_enabled", { mode: "boolean" }).notNull().default(false),
+  totpEnabled: boolean("totp_enabled").notNull().default(false),
   recoveryCodes: text("recovery_codes"),
   // #124 2B customizable roles: the role ROW is the source of truth; the text
   // role above stays as a legacy fast-path hint. NULL maps through the text.
-  roleId: integer("role_id").references((): AnySQLiteColumn => roles.id, { onDelete: "set null" }),
+  roleId: integer("role_id").references((): AnyPgColumn => roles.id, { onDelete: "set null" }),
   // #124 follow-up session lifetime: idle = minutes of inactivity before the
   // session dies; max = absolute hours since mint. NULL = inherit role, then
   // the global KV defaults.
@@ -35,57 +43,57 @@ export const users = sqliteTable("users", {
 // page), 'manage_all' (edit any page). canManageAccounts/canManageInstance
 // gate the /accounts + settings surfaces. Admin/Member ship as builtins
 // (is_builtin) — the actions refuse to delete or strip them.
-export const roles = sqliteTable("roles", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const roles = inovalink.table("roles", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   name: text("name").notNull().unique(),
-  isBuiltin: integer("is_builtin", { mode: "boolean" }).notNull().default(false),
+  isBuiltin: boolean("is_builtin").notNull().default(false),
   pagesLimit: integer("pages_limit"), // NULL = unlimited
   pagesVisibility: text("pages_visibility").notNull().default("own"), // own | view_all | manage_all
-  canManageAccounts: integer("can_manage_accounts", { mode: "boolean" }).notNull().default(false),
-  canManageInstance: integer("can_manage_instance", { mode: "boolean" }).notNull().default(false),
+  canManageAccounts: boolean("can_manage_accounts").notNull().default(false),
+  canManageInstance: boolean("can_manage_instance").notNull().default(false),
   // Per-role session overrides (NULL = use global KV defaults).
   idleMinutes: integer("idle_minutes"),
   maxHours: integer("max_hours"),
-  createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
+  createdAt: text("created_at").notNull().default(AGORA),
 });
 
 // ─── Admin audit log (#124 follow-up) ──────────────────
 // Append-only. actor_user_id survives as NULL when the user is deleted;
 // actor_username is snapshotted so entries stay readable.
-export const auditLog = sqliteTable("audit_log", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  actorUserId: integer("actor_user_id").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+export const auditLog = inovalink.table("audit_log", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+  actorUserId: integer("actor_user_id").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
   actorUsername: text("actor_username"),
   action: text("action").notNull(),
   target: text("target"),
   detail: text("detail"), // JSON
   ip: text("ip"),
-  createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
+  createdAt: text("created_at").notNull().default(AGORA),
 });
 
 // ─── Member invitations, stage 1 (#124 follow-up) ──────
 // Single-use links; only the SHA-256 hash of the token is stored. SMTP
 // delivery is stage 2 (outbound email layer issue).
-export const invites = sqliteTable("invites", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const invites = inovalink.table("invites", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   tokenHash: text("token_hash").notNull().unique(),
-  roleId: integer("role_id").references((): AnySQLiteColumn => roles.id, { onDelete: "set null" }),
-  createdBy: integer("created_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
-  createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
+  roleId: integer("role_id").references((): AnyPgColumn => roles.id, { onDelete: "set null" }),
+  createdBy: integer("created_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
+  createdAt: text("created_at").notNull().default(AGORA),
   expiresAt: text("expires_at").notNull(),
   usedAt: text("used_at"),
-  usedBy: integer("used_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+  usedBy: integer("used_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
 });
 
 // ─── Settings (key-value, runtime config) ─────────────
-export const settings = sqliteTable("settings", {
+export const settings = inovalink.table("settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
 });
 
 // ─── Profile (legacy singleton — kept for migration compat) ──
-export const profile = sqliteTable("profile", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const profile = inovalink.table("profile", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   avatarUrl: text("avatar_url"),
   displayName: text("display_name").notNull().default(""),
   bio: text("bio").notNull().default(""),
@@ -97,8 +105,8 @@ export const profile = sqliteTable("profile", {
 // Each page is a full mini-profile: own avatar, name, bio, social links,
 // theme, slug, SEO, favicon, analytics script, etc.
 // Replaces the singleton `profile` table for v1.2.0+.
-export const pages = sqliteTable("pages", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const pages = inovalink.table("pages", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   slug: text("slug").notNull().unique(),
   title: text("title").notNull().default(""),        // display name
   bio: text("bio").notNull().default(""),
@@ -108,9 +116,9 @@ export const pages = sqliteTable("pages", {
   socialLinks: text("social_links").notNull().default("[]"), // JSON array
   themeId: integer("theme_id"),
   orderIndex: integer("order_index").notNull().default(0),
-  isDefault: integer("is_default", { mode: "boolean" }).notNull().default(false),
-  isPublished: integer("is_published", { mode: "boolean" }).notNull().default(true),
-  createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
+  isDefault: boolean("is_default").notNull().default(false),
+  isPublished: boolean("is_published").notNull().default(true),
+  createdAt: text("created_at").notNull().default(AGORA),
   // #124 multi-user: which account owns this page. NULL = legacy page (created
   // before multi-user) — treated as owned by the sole admin. A user owns AT MOST
   // one page in v1 (no unique constraint yet, keeps the door open for more).
@@ -119,17 +127,17 @@ export const pages = sqliteTable("pages", {
   // Page-specific settings (moved from global settings table in 0008)
   seoTitle: text("seo_title").notNull().default(""),
   seoDescription: text("seo_description").notNull().default(""),
-  footerText: text("footer_text").notNull().default("Powered by LinkBreeze"),
+  footerText: text("footer_text").notNull().default("Inova Link"),
   analyticsScript: text("analytics_script").notNull().default(""),
   customCss: text("custom_css").notNull().default(""),
-  emailCapture: integer("email_capture", { mode: "boolean" }).notNull().default(false),
+  emailCapture: boolean("email_capture").notNull().default(false),
   faviconUrl: text("favicon_url"),
   privacyPolicy: text("privacy_policy").notNull().default(""),
   // Per-page QR style (colors, center logo choice, size) as JSON.
   // NULL = defaults; see src/lib/qr.ts for the shape + resolver.
   qrSettings: text("qr_settings"),
   // Share & wallet exports block on the public page. NULL = off (opt-in).
-  shareEnabled: integer("share_enabled", { mode: "boolean" }),
+  shareEnabled: boolean("share_enabled"),
   // ─── Social proof counters (roadmap: opt-in public badges) ───
   // What the public page shows: 'off' | 'links' | 'page' | 'both'. Counts
   // are real only (links.clicks_count / views_count) — no manual overrides.
@@ -147,17 +155,17 @@ export const pages = sqliteTable("pages", {
   // per-upload override of the theme's background fit/position; zoom for
   // image backgrounds only (video: fit + position only).
   avatarFit: text("avatar_fit"), // 'cover' | 'contain'
-  avatarPosX: real("avatar_pos_x"), // 0–1 focus point
-  avatarPosY: real("avatar_pos_y"),
-  avatarZoom: real("avatar_zoom"), // 1–3
+  avatarPosX: doublePrecision("avatar_pos_x"), // 0–1 focus point
+  avatarPosY: doublePrecision("avatar_pos_y"),
+  avatarZoom: doublePrecision("avatar_zoom"), // 1–3
   bannerFit: text("banner_fit"),
-  bannerPosX: real("banner_pos_x"),
-  bannerPosY: real("banner_pos_y"),
-  bannerZoom: real("banner_zoom"),
+  bannerPosX: doublePrecision("banner_pos_x"),
+  bannerPosY: doublePrecision("banner_pos_y"),
+  bannerZoom: doublePrecision("banner_zoom"),
   backgroundFitOverride: text("background_fit_override"), // 'cover' | 'contain' | NULL (= theme)
-  backgroundPosX: real("background_pos_x"),
-  backgroundPosY: real("background_pos_y"),
-  backgroundZoom: real("background_zoom"),
+  backgroundPosX: doublePrecision("background_pos_x"),
+  backgroundPosY: doublePrecision("background_pos_y"),
+  backgroundZoom: doublePrecision("background_zoom"),
   // ─── OG image (per page) ───
   // 'auto' (NULL) = the dynamic opengraph-image route renders a card that
   // follows the page's theme (background/colors/avatar). 'custom' = serve
@@ -166,9 +174,9 @@ export const pages = sqliteTable("pages", {
   ogImageMode: text("og_image_mode"), // 'auto' | 'custom' | NULL (= auto)
   ogImageUrl: text("og_image_url"),
   ogImageFit: text("og_image_fit"),
-  ogImagePosX: real("og_image_pos_x"),
-  ogImagePosY: real("og_image_pos_y"),
-  ogImageZoom: real("og_image_zoom"),
+  ogImagePosX: doublePrecision("og_image_pos_x"),
+  ogImagePosY: doublePrecision("og_image_pos_y"),
+  ogImageZoom: doublePrecision("og_image_zoom"),
 
   // ─── Custom domains (#85) ───
   // What a host bound to this page exposes: 'exclusive' (NULL = default) →
@@ -194,10 +202,10 @@ export const pages = sqliteTable("pages", {
 // Links a local user to an external OIDC identity. Separate table (never columns
 // on users) so one user may link MULTIPLE identities later (e.g. work + personal
 // IdP). UNIQUE(issuer, subject) = one identity maps to exactly one user.
-export const oidcIdentities = sqliteTable(
+export const oidcIdentities = inovalink.table(
   "oidc_identities",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
     userId: integer("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
@@ -206,7 +214,7 @@ export const oidcIdentities = sqliteTable(
     // Snapshot of the IdP's preferred_username at link time (JIT slug source +
     // admin display). Not authoritative — the IdP can change it.
     preferredUsername: text("preferred_username"),
-    createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
+    createdAt: text("created_at").notNull().default(AGORA),
   },
   (t) => [unique("oidc_identities_issuer_subject").on(t.issuer, t.subject)],
 );
@@ -215,7 +223,7 @@ export const oidcIdentities = sqliteTable(
 // Server-side PKCE/state store for the OIDC login flow. Single-use (deleted on
 // consume), expiring. Holds the code_verifier for the token exchange and the
 // site-relative redirect target after a successful login.
-export const oidcStates = sqliteTable("oidc_states", {
+export const oidcStates = inovalink.table("oidc_states", {
   state: text("state").primaryKey(),
   codeVerifier: text("code_verifier").notNull(),
   redirectTo: text("redirect_to").notNull().default("/"),
@@ -224,7 +232,7 @@ export const oidcStates = sqliteTable("oidc_states", {
   // requires cookie === row before linking/logging in, so a state row created
   // by ANOTHER browser (attacker-initiated CSRF callback) never binds.
   flowNonce: text("flow_nonce").notNull().default(""),
-  createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
+  createdAt: text("created_at").notNull().default(AGORA),
   expiresAt: text("expires_at").notNull(),
 });
 
@@ -232,8 +240,8 @@ export const oidcStates = sqliteTable("oidc_states", {
 // Host→page bindings read by src/proxy.ts on every request (Node runtime).
 // `host` is stored normalized: lowercase punycode, no port, no trailing dot
 // (see normalizeHost in src/lib/host-routing.ts).
-export const domains = sqliteTable("domains", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const domains = inovalink.table("domains", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   pageId: integer("page_id").notNull().references(() => pages.id, { onDelete: "cascade" }),
   host: text("host").notNull().unique(),
   // 'primary' = the page's canonical identity; 'alias' = secondary host.
@@ -247,24 +255,24 @@ export const domains = sqliteTable("domains", {
   // (self-verifying — no fake "verified" state), or the operator activates
   // it manually for /etc/hosts-style testing.
   status: text("status").notNull().default("pending"), // pending | active
-  createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
+  createdAt: text("created_at").notNull().default(AGORA),
 });
 
 // ─── Link sections (1.3) ──────────────────────────────
 // Groups links under headers on the public page. Links with a null
 // section_id render in the uncategorized group at the top.
-export const linkSections = sqliteTable("link_sections", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const linkSections = inovalink.table("link_sections", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   pageId: integer("page_id").notNull().references(() => pages.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   icon: text("icon"), // optional emoji shown before the title
   orderIndex: integer("order_index").notNull().default(0),
-  createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
+  createdAt: text("created_at").notNull().default(AGORA),
 });
 
 // ─── Links ────────────────────────────────────────────
-export const links = sqliteTable("links", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const links = inovalink.table("links", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   pageId: integer("page_id").notNull().default(1),
   sectionId: integer("section_id"), // FK to link_sections.id (enforced in 0013 migration SQL)
   orderIndex: integer("order_index").notNull().default(0),
@@ -276,10 +284,10 @@ export const links = sqliteTable("links", {
   iconUrl: text("icon_url"), // cached favicon (auto mode)
   customIconUrl: text("custom_icon_url"), // uploaded icon (custom mode)
   iconMode: text("icon_mode").notNull().default("auto"), // auto | lucide | custom
-  autoIcon: integer("auto_icon", { mode: "boolean" }).notNull().default(true),
+  autoIcon: boolean("auto_icon").notNull().default(true),
   imageUrl: text("image_url"),
-  isHighlighted: integer("is_highlighted", { mode: "boolean" }).notNull().default(false),
-  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  isHighlighted: boolean("is_highlighted").notNull().default(false),
+  isActive: boolean("is_active").notNull().default(true),
   scheduleStart: text("schedule_start"),
   scheduleEnd: text("schedule_end"),
   clicksCount: integer("clicks_count").notNull().default(0),
@@ -325,7 +333,7 @@ export const links = sqliteTable("links", {
    * PDF (<object>, same-origin paths only — i.e. uploaded PDFs) instead of
    * navigating/downloading. false = classic download behavior.
    */
-  filePreview: integer("file_preview", { mode: "boolean" }).notNull().default(false),
+  filePreview: boolean("file_preview").notNull().default(false),
   /**
    * Link-Lock: optional access gate enforced at /go (password, code or age
    * confirmation). NULL = unlocked; "age" needs no secret; "password"/"code"
@@ -366,12 +374,12 @@ export const links = sqliteTable("links", {
   // zod schema). NULL = the page's default contact card (Settings → Contact
   // card); set = a full-replace custom card served by /api/vcard/<slug>?link=<id>.
   vcardConfig: text("vcard_config"),
-  createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
+  createdAt: text("created_at").notNull().default(AGORA),
 });
 
 // ─── Themes ───────────────────────────────────────────
-export const themes = sqliteTable("themes", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const themes = inovalink.table("themes", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   name: text("name").notNull(),
 
   // Background
@@ -442,13 +450,13 @@ export const themes = sqliteTable("themes", {
   textAnimation: text("text_animation").notNull().default("none"), // none, typewriter, gradient-flow
 
   // Meta
-  isActive: integer("is_active", { mode: "boolean" }).notNull().default(false),
-  isPreset: integer("is_preset", { mode: "boolean" }).notNull().default(false),
+  isActive: boolean("is_active").notNull().default(false),
+  isPreset: boolean("is_preset").notNull().default(false),
 });
 
 // ─── Custom fonts (uploaded woff2/woff, #82) ──────────
-export const customFonts = sqliteTable("custom_fonts", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const customFonts = inovalink.table("custom_fonts", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   /** User-supplied display name ("Brand Sans"). */
   name: text("name").notNull(),
   /** CSS font-family name: "LB Custom <id>". Numeric, never user-typed. */
@@ -461,23 +469,23 @@ export const customFonts = sqliteTable("custom_fonts", {
   sizeBytes: integer("size_bytes").notNull().default(0),
   /** woff2 or woff — controls the @font-face format() hint. */
   format: text("format").notNull().default("woff2"),
-  createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
+  createdAt: text("created_at").notNull().default(AGORA),
 });
 
 // ─── Analytics ────────────────────────────────────────
-export const analyticsPageviews = sqliteTable("analytics_pageviews", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const analyticsPageviews = inovalink.table("analytics_pageviews", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   pageId: integer("page_id"),
-  date: text("date").notNull().default(sql`(date('now'))`),
+  date: text("date").notNull().default(HOJE),
   visitorHash: text("visitor_hash").notNull(),
   referrer: text("referrer"),
   country: text("country"),
   deviceType: text("device_type"),
-  createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
+  createdAt: text("created_at").notNull().default(AGORA),
 });
 
-export const analyticsClicks = sqliteTable("analytics_clicks", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const analyticsClicks = inovalink.table("analytics_clicks", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   linkId: integer("link_id").notNull().references(() => links.id, { onDelete: "cascade" }),
   visitorHash: text("visitor_hash").notNull(),
   referrer: text("referrer"),
@@ -491,7 +499,7 @@ export const analyticsClicks = sqliteTable("analytics_clicks", {
   // Multi-CTA: which popup button (/go?b=<id>) the click came from. NULL =
   // classic link click, popup open, or a legacy single CTA without ?b.
   ctaId: integer("cta_id"),
-  createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
+  createdAt: text("created_at").notNull().default(AGORA),
 });
 
 // ─── CTA vanity-slug map (migration 0049) ────────────────────────────────────
@@ -502,7 +510,7 @@ export const analyticsClicks = sqliteTable("analytics_clicks", {
 // action, REST v1, api-links) and rebuilt by backup restore; link deletes
 // cascade. Lookups go through this table only, which is why every write
 // path MUST sync (see cta-slugs.ts).
-export const ctaSlugMap = sqliteTable("cta_slug_map", {
+export const ctaSlugMap = inovalink.table("cta_slug_map", {
   slug: text("slug").primaryKey(),
   linkId: integer("link_id")
     .notNull()
@@ -511,16 +519,16 @@ export const ctaSlugMap = sqliteTable("cta_slug_map", {
 });
 
 // ─── Subscribers (email capture) ──────────────────────
-export const subscribers = sqliteTable("subscribers", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const subscribers = inovalink.table("subscribers", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
   email: text("email").notNull().unique(),
-  createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
+  createdAt: text("created_at").notNull().default(AGORA),
   consentAt: text("consent_at"),
   consentText: text("consent_text"),
 });
 
 // ─── Meta (internal) ──────────────────────────────────
-export const meta = sqliteTable("_meta", {
+export const meta = inovalink.table("_meta", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
 });

@@ -121,7 +121,7 @@ export function LoginForm({
       <div className="w-full max-w-sm">
         <Card className="w-full max-w-sm">
         <CardHeader className="items-center text-center">
-          <Image src="/logo-mark.svg" alt="LinkBreeze" width={48} height={48} unoptimized className="mx-auto mb-2" />
+          <Image src="/icon-192.png" alt="Inova Link" width={48} height={48} unoptimized className="mx-auto mb-2" />
           <CardTitle className="text-xl">{t("welcomeBack")}</CardTitle>
           <CardDescription>{t("subtitle")}</CardDescription>
         </CardHeader>

@@ -4,6 +4,7 @@ import { MODELOS } from "@/lib/inova/modelos";
 import { PreviaCelular } from "./PreviaCelular";
 import { ReservaEndereco } from "./ReservaEndereco";
 import { VitrineModelos } from "./VitrineModelos";
+import "@fontsource-variable/plus-jakarta-sans";
 import "./inova.css";
 
 export const WHATSAPP_INOVA = "https://api.whatsapp.com/send?phone=5543998073435";

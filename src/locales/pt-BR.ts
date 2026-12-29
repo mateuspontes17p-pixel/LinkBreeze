@@ -9,7 +9,7 @@ import type { Messages } from "./en";
 
 const ptBR: Messages = {
   meta: {
-    adminTitle: "LinkBreeze — Painel Admin",
+    adminTitle: "Inova Link — Painel Admin",
     status: "reviewed" as const,
   },
 
@@ -66,14 +66,14 @@ const ptBR: Messages = {
     pagesSection: "Páginas",
     visitSite: "Visitar linkbreeze.omnirise.dev",
     demoBannerLead: "Demonstração ao vivo.",
-    demoBannerVisit: "Visitar o LinkBreeze",
+    demoBannerVisit: "Visitar o Inova Link",
     demoBannerDeploy: "Instale sua própria instância",
     livePreview: "Pré-visualização ao vivo",
   },
 
   login: {
     title: "Entrar",
-    subtitle: "Faça login para gerenciar sua página LinkBreeze",
+    subtitle: "Faça login para gerenciar sua página Inova Link",
     username: "Nome de usuário",
     password: "Senha",
     submit: "Entrar",
@@ -103,7 +103,7 @@ const ptBR: Messages = {
     thisIsTheOnlyAccount: "Esta é a única conta. Você a usará para gerenciar tudo.",
     chooseStartingPoint: "Escolha um ponto de partida. Você pode personalizar tudo depois.",
     importYourExistingPage: "Importar sua página existente",
-    welcomeTitle: "Bem-vindo ao LinkBreeze",
+    welcomeTitle: "Bem-vindo ao Inova Link",
     createAdminTitle: "Crie sua conta de administrador",
     createAccount: "Criar conta",
     creatingAccount: "Criando conta…",
@@ -819,7 +819,7 @@ const ptBR: Messages = {
       docsDesc: "Docker, migração, temas",
       githubDesc: "Código, issues, versões",
       discordDesc: "Comunidade, ajuda, feedback",
-      supportDesc: "Se o LinkBreeze economiza seu tempo, um café o mantém grátis para todos.",
+      supportDesc: "Se o Inova Link economiza seu tempo, um café o mantém grátis para todos.",
     },
 
     language: {
@@ -1301,7 +1301,7 @@ saveGeneral: "Salvar configurações gerais",
     fontStoreFailed: "Não foi possível armazenar o arquivo de fonte. Verifique o espaço em disco e as permissões.",
     fontRestoreFailed: "Não foi possível restaurar o arquivo de fonte incorporada",
     noBackupFile: "Nenhum arquivo de backup fornecido",
-    invalidBackup: "Não é um backup válido do LinkBreeze",
+    invalidBackup: "Não é um backup válido do Inova Link",
     backupMalformedData: "O backup contém dados malformados — as linhas não correspondem ao esquema esperado",
     backupMalformedSections: "O backup contém seções malformadas",
     backupMalformedFonts: "O backup contém fontes personalizadas malformadas",
@@ -1552,7 +1552,7 @@ saveGeneral: "Salvar configurações gerais",
     statusUnknown: "Não foi possível determinar a versão mais recente.",
     checksDisabled: "A verificação automática de atualizações está desativada.",
     staleSource: "Não foi possível acessar {source} - último valor conhecido de {time}.",
-    available: "LinkBreeze v{version} está disponível",
+    available: "Inova Link v{version} está disponível",
     running: "Você está usando v{version}",
     viewReleaseNotes: "Ver notas da versão",
     checkAgain: "Verificar novamente",

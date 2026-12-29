@@ -126,8 +126,8 @@ export function AdminSidebar({
           aria-label={t("visitSite")}
           className="flex items-center gap-2 rounded-md transition-opacity hover:opacity-80"
         >
-          <Image src="/logo-mark.svg" alt="LinkBreeze" width={24} height={24} unoptimized />
-          {!rail && <span className="font-heading text-lg font-semibold">LinkBreeze</span>}
+          <Image src="/icon-192.png" alt="Inova Link" width={24} height={24} unoptimized />
+          {!rail && <span className="font-heading text-lg font-semibold">Inova Link</span>}
         </a>
         <button
           type="button"

@@ -4,6 +4,7 @@ import { encodeContainerConfig } from "@/lib/container-config";
 import { encodeFaqConfig } from "@/lib/faq-config";
 import { z } from "zod";
 import { db } from "@/db";
+import { acertarSequencias } from "@/db/sequencias";
 import {
   profile,
   links,
@@ -361,19 +362,20 @@ export async function applyBackupPayload(
   );
 
   try {
-    db.transaction((tx) => {
-      tx.delete(profile).run();
-      tx.delete(links).run();
-      tx.delete(linkSections).run();
-      tx.delete(settings).run();
-      tx.delete(themes).run();
-      tx.delete(customFonts).run();
-      if (parsed.profile.length) tx.insert(profile).values(parsed.profile).run();
-      if (sections.length) tx.insert(linkSections).values(sections).run();
-      if (parsed.links.length) tx.insert(links).values(parsed.links).run();
-      if (parsed.settings.length) tx.insert(settings).values(parsed.settings).run();
-      if (parsed.themes.length) tx.insert(themes).values(parsed.themes).run();
-      if (fonts.length) tx.insert(customFonts).values(fonts).run();
+    await db.transaction(async (tx) => {
+      await tx.delete(profile);
+      await tx.delete(links);
+      await tx.delete(linkSections);
+      await tx.delete(settings);
+      await tx.delete(themes);
+      await tx.delete(customFonts);
+      if (parsed.profile.length) await tx.insert(profile).values(parsed.profile);
+      if (sections.length) await tx.insert(linkSections).values(sections);
+      if (parsed.links.length) await tx.insert(links).values(parsed.links);
+      if (parsed.settings.length) await tx.insert(settings).values(parsed.settings);
+      if (parsed.themes.length) await tx.insert(themes).values(parsed.themes);
+      if (fonts.length) await tx.insert(customFonts).values(fonts);
+      await acertarSequencias(tx);
     });
     // Restore arrives in bulk — rebuild the /go slug map from the restored
     // rows (migration 0049), outside the payload transaction.
