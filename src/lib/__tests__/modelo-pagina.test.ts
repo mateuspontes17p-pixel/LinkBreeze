@@ -9,10 +9,13 @@ const bentoBom = {
   ],
 };
 const listaBoa = {
-  fullName: "Inova Link",
-  alias: "inovaishop",
-  avatarSrc: "/a.webp",
-  socialNetworks: [{ url: "https://instagram.com/inovaishop", title: "Instagram", description: "Siga", iconSrc: "/i.webp" }],
+  modelo: "lista",
+  versao: 2,
+  nome: "Inova Link",
+  arroba: "inovaishop",
+  foto: "",
+  textos: true,
+  links: [{ titulo: "Instagram", descricao: "Siga", url: "https://instagram.com/inovaishop", icone: "instagram", imagem: "", grupo: "socialnetwork" }],
 };
 
 describe("validarConfigDoModelo", () => {
@@ -29,8 +32,15 @@ describe("validarConfigDoModelo", () => {
     ruim.blocks[1].imageUrl = "javascript:alert(1)";
     expect(validarConfigDoModelo("bento", ruim).ok).toBe(false);
     const lista = structuredClone(listaBoa);
-    lista.socialNetworks[0].url = "data:text/html,<script>1</script>";
+    lista.links[0].url = "data:text/html,<script>1</script>";
     expect(validarConfigDoModelo("inova-link", lista).ok).toBe(false);
+  });
+  it("aceita foto png/jpeg/webp em data: e recusa SVG em data:", () => {
+    const ok = structuredClone(listaBoa);
+    ok.foto = "data:image/webp;base64,AAAA";
+    expect(validarConfigDoModelo("inova-link", ok).ok).toBe(true);
+    ok.foto = "data:image/svg+xml;base64,AAAA";
+    expect(validarConfigDoModelo("inova-link", ok).ok).toBe(false);
   });
   it("recusa fundo CSS com url() ou ponto e vírgula", () => {
     const ruim = structuredClone(bentoBom);
@@ -44,8 +54,8 @@ describe("validarConfigDoModelo", () => {
     ruim.blocks[0].colSpan = 10;
     expect(validarConfigDoModelo("bento", ruim).ok).toBe(false);
     const grande = structuredClone(bentoBom);
-    grande.profile.bio = "x".repeat(600);
-    grande.blocks = Array.from({ length: 200 }, (_, i) => ({ id: `b${i}`, type: "TEXT", content: "y".repeat(1500), colSpan: 1, rowSpan: 1 })) as never;
+    const imagem = `data:image/png;base64,${"A".repeat(340_000)}`;
+    grande.blocks = Array.from({ length: 6 }, (_, i) => ({ id: `m${i}`, type: "MEDIA", imageUrl: imagem, colSpan: 1, rowSpan: 1 })) as never;
     expect(validarConfigDoModelo("bento", grande).ok).toBe(false);
   });
 });

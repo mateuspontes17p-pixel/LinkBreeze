@@ -22,7 +22,16 @@ const urlSegura = z
   .max(2048)
   .refine((v) => /^\/[^/]/.test(v) || /^https?:\/\//i.test(v), "URL precisa ser https://, http:// ou caminho do site");
 
-const urlOuVazia = z.union([z.literal(""), urlSegura]);
+/** Foto enviada no editor: só png/jpeg/webp em base64 (SVG e HTML ficam de fora), com teto por imagem. */
+const imagemDados = z
+  .string()
+  .max(350_000)
+  .regex(/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i, "Imagem inválida");
+
+/** Endereço de imagem: URL segura ou a imagem enviada no editor. */
+const imagemSegura = z.union([urlSegura, imagemDados]);
+
+const imagemOuVazia = z.union([z.literal(""), imagemSegura]);
 
 /** Cor CSS simples (#hex, rgb[a](), hsl[a]() ou nome) sem url(), ; ou chaves. */
 const corCss = z
@@ -59,7 +68,7 @@ const blocoBento = z.object({
   title: texto(200).optional(),
   content: texto(2048).optional(), // URL ou texto, conforme o tipo
   subtext: texto(400).optional(),
-  imageUrl: urlOuVazia.optional(),
+  imageUrl: imagemOuVazia.optional(),
   colSpan: z.number().int().min(1).max(9),
   rowSpan: z.number().int().min(1).max(50),
   gridColumn: z.number().int().min(1).max(9).optional(),
@@ -74,11 +83,11 @@ export const bentoSchema = z.object({
   profile: z.object({
     name: texto(120),
     bio: texto(600).default(""),
-    avatarUrl: urlOuVazia.default(""),
+    avatarUrl: imagemOuVazia.default(""),
     theme: z.enum(["light", "dark"]).default("light"),
     primaryColor: z.string().max(40).default("gray"),
     backgroundColor: corCss.optional(),
-    backgroundImage: urlOuVazia.optional(),
+    backgroundImage: imagemOuVazia.optional(),
     avatarStyle: z
       .object({ shape: z.enum(["circle", "square", "rounded"]).default("circle") })
       .partial()
@@ -90,27 +99,40 @@ export type BentoConfig = z.infer<typeof bentoSchema>;
 
 // ───────────────────────── Inova Link (lista, Linkfolio) ─────────────────────────
 
+export const ICONES_LISTA = ["instagram", "whatsapp", "youtube", "facebook", "pinterest", "tiktok", "x", "loja", "proprio"] as const;
+
+/** Arquivo do editor da lista (apps/inovalink-painel, `arquivo` versão 2). */
 export const listaSchema = z.object({
-  fullName: texto(120).min(1),
-  alias: texto(60).default(""),
-  avatarSrc: urlOuVazia.default(""),
-  avatarAlt: texto(120).default(""),
-  metaDescription: texto(300).default(""),
-  socialNetworks: z
+  modelo: z.literal("lista").optional(),
+  versao: z.number().int().optional(),
+  nome: texto(80).min(1),
+  arroba: texto(60).default(""),
+  foto: z.union([z.literal(""), imagemDados]).default(""),
+  textos: z.boolean().default(true),
+  fundo: z
+    .object({
+      imagem: z.union([z.literal(""), imagemDados]).default(""),
+      escurecer: z.number().min(0).max(80).default(20),
+      desfoque: z.number().min(0).max(30).default(0),
+    })
+    .optional(),
+  links: z
     .array(
       z.object({
+        titulo: texto(80),
+        descricao: texto(140).default(""),
         url: urlSegura,
-        title: texto(80),
-        description: texto(160).default(""),
-        iconSrc: urlOuVazia.default(""),
+        icone: z.enum(ICONES_LISTA).default("loja"),
+        imagem: z.union([z.literal(""), imagemDados]).default(""),
+        grupo: z.enum(["socialnetwork", "website", "project"]).default("socialnetwork"),
       }),
     )
-    .max(40),
+    .max(30),
 });
 export type ListaConfig = z.infer<typeof listaSchema>;
 
-/** Limite do JSON bruto vindo do editor (a imagem em data: já foi recusada pelos esquemas). */
-export const TAMANHO_MAXIMO_CONFIG = 200_000;
+/** Limite do JSON bruto vindo do editor (imagens em data: só png/jpeg/webp, com teto por imagem). */
+export const TAMANHO_MAXIMO_CONFIG = 1_500_000;
 
 export type ResultadoConfig =
   | { ok: true; modelo: "bento"; config: BentoConfig }

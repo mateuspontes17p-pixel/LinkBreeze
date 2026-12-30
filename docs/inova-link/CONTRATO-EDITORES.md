@@ -1,8 +1,7 @@
 # Contrato painel ↔ editores (Fase 2)
 
 A aba **Bento** do painel (`/modelo`) abre o editor do OpenBento (`bento.inovavitrine.online`) e a aba
-**Inova Link** abre o editor da lista (Linkfolio). Cada um roda num iframe. Hoje esses editores guardam
-no aparelho; para publicar no painel, cada um precisa de um botão **Publicar** que faz isto:
+**Inova Link** abre o editor da lista (Linkfolio). Cada um roda num iframe. Dentro do painel (`?painel=<origem>` na URL e destino na lista de painéis aceitos), cada editor mostra um botão **Publicar** que faz isto:
 
 ```js
 window.parent.postMessage(
@@ -12,7 +11,9 @@ window.parent.postMessage(
 ```
 
 - `bento`: `config` é o `SiteData` do OpenBento (`{ profile, blocks }`).
-- `inova-link`: `config` é o `UserConfigType` do Linkfolio (`fullName`, `alias`, `avatarSrc`, `metaDescription`, `socialNetworks[]`).
+- `inova-link`: `config` é o arquivo do editor da lista (`apps/inovalink-painel`, versão 2: `nome`, `arroba`, `foto`, `textos`, `fundo`, `links[]`).
+- Fotos enviadas no editor chegam como `data:image/png|jpeg|webp;base64` (SVG é recusado; teto por imagem e no total).
+- A lista desenha só nome, @, foto, fundo e links em grupos; paleta, letra e formato do editor ainda não são aplicados na página pública.
 - O painel só aceita a mensagem se vier do iframe aberto, da origem configurada
   (`NEXT_PUBLIC_EDITOR_BENTO_URL` / `NEXT_PUBLIC_EDITOR_LISTA_URL`), e valida tudo em `src/lib/inova/modelo-pagina.ts`
   (https/relativo apenas, sem `data:`, limites de tamanho). A dona é conferida no servidor pela sessão.
