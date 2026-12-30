@@ -1,7 +1,7 @@
 # Contrato painel ↔ editores (Fase 2)
 
-A aba **Bento** do painel (`/modelo`) abre o editor do OpenBento (`bento.inovavitrine.online`) e a aba
-**Inova Link** abre o editor da lista (Linkfolio). Cada um roda num iframe. Dentro do painel (`?painel=<origem>` na URL e destino na lista de painéis aceitos), cada editor mostra um botão **Publicar** que faz isto:
+A aba **Bento** do painel (`/modelo`) abre o editor do OpenBento (`bento.inovavitrine.online/editor.html`) e a aba
+**Inova Link** abre o editor da lista (`inovavitrine.online/inovalink-admin/lista.html`). Cada um roda num iframe. Dentro do painel (`?painel=<origem>` na URL e destino na lista de painéis aceitos), cada editor mostra um botão **Publicar** que faz isto:
 
 ```js
 window.parent.postMessage(

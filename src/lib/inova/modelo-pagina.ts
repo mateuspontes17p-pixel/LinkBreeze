@@ -176,7 +176,7 @@ export function lerConfigGuardada(
 /** Origens (https) permitidas a publicar, por modelo, vindas do ambiente. */
 export function origemDoEditor(modelo: Modelo, env: Record<string, string | undefined> = process.env): string {
   const bruto = modelo === "bento" ? env.NEXT_PUBLIC_EDITOR_BENTO_URL : env.NEXT_PUBLIC_EDITOR_LISTA_URL;
-  const padrao = modelo === "bento" ? "https://bento.inovavitrine.online" : "https://lista.inovavitrine.online";
+  const padrao = modelo === "bento" ? "https://bento.inovavitrine.online" : "https://inovavitrine.online";
   try {
     const u = new URL(bruto || padrao);
     return u.protocol === "https:" ? u.origin : new URL(padrao).origin;
@@ -184,3 +184,9 @@ export function origemDoEditor(modelo: Modelo, env: Record<string, string | unde
     return new URL(padrao).origin;
   }
 }
+
+/** Caminho do editor dentro da origem de cada modelo (o da lista é a /inovalink-admin do site principal). */
+export const CAMINHO_DO_EDITOR: Record<Modelo, string> = {
+  bento: "/editor.html",
+  "inova-link": "/inovalink-admin/lista.html",
+};

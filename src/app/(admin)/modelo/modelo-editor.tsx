@@ -13,7 +13,7 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { publicarModeloDaPagina, escolherModeloDaPagina } from "@/server/actions/modelo";
-import type { Modelo } from "@/lib/inova/modelo-pagina";
+import { CAMINHO_DO_EDITOR, type Modelo } from "@/lib/inova/modelo-pagina";
 
 const ABAS: { id: Modelo; rotulo: string; descricao: string }[] = [
   { id: "bento", rotulo: "Bento", descricao: "Grade de blocos: arraste, redimensione e solte." },
@@ -72,7 +72,7 @@ export function ModeloEditor({
   }
 
   const origem = origens[aba];
-  const src = `${origem}/editor.html?pagina=${encodeURIComponent(slug)}&painel=${encodeURIComponent(window.location.origin)}`;
+  const src = `${origem}${CAMINHO_DO_EDITOR[aba]}?pagina=${encodeURIComponent(slug)}&painel=${encodeURIComponent(window.location.origin)}`;
 
   return (
     <div className="flex flex-col gap-4">
