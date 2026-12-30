@@ -222,6 +222,14 @@ export function buildLinkCardHtml(options: {
   /** Omit the modal markup (admin previews render the card tile only). */
   includeDialog?: boolean;
   /**
+   * Page layout variant. "mosaico" renders a Bento tile (vertical block for
+   * the grid in [slug]/page.tsx) instead of the horizontal row card. Any
+   * other value keeps the standard card.
+   */
+  layout?: string;
+  /** Grid span chosen by the caller for mosaico tiles, e.g. "2x2", "2x1". */
+  tileSpan?: string;
+  /**
    * Link-Lock: visitor hit the gate (no valid unlock cookie). The card
    * becomes a button opening the gate dialog; the REAL dialog (popup,
    * vCard, container) and any outbound href are not rendered at all — the
@@ -417,6 +425,54 @@ export function buildLinkCardHtml(options: {
     ${innerContent}
   ${cardClose}
 </div>
+${dialogHtml}`;
+  }
+
+  // Mosaico (Bento) layout: the card becomes a vertical tile for the grid.
+  // Same open/close machinery (links, popups, vCard, lock…) — only the body
+  // changes: image on top when present, otherwise an icon chip, then the
+  // title and description left-aligned and clamped. Height is 100% so the
+  // grid span (set by the wrapper in LinkCard) dictates the tile size.
+  if (options.layout === "mosaico") {
+    const tileImage = hasImage
+      ? `<span style="display:block;width:100%;flex:0 0 52%;min-height:0;overflow:hidden"><img src="${esc(imageUrl)}" alt="${esc(link.title)}" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover" /></span>`
+      : "";
+    const tileIcon = hasImage
+      ? ""
+      : `<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb, var(--lb-accent) 12%, transparent);flex-shrink:0">${buildIcon(link)}</span>`;
+    const tileDesc = link.description
+      ? `<span style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex-shrink:0;font-size:calc(var(--lb-font-size) - 1px);line-height:1.35;color:var(--lb-text-muted)">${esc(link.description)}</span>`
+      : "";
+    const tileTitle = `<span style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex-shrink:0;font-weight:calc(var(--lb-font-weight) + 100);font-size:calc(var(--lb-font-size) + 1px);line-height:1.25;letter-spacing:var(--lb-letter-spacing)">${esc(link.title)}</span>`;
+    // One-row tiles (2x1 / 4x1) are too short for the vertical stack, so
+    // they switch to a horizontal mini-card: icon chip left, texts right.
+    const isTallTile = options.tileSpan === "2x2" || hasImage;
+    const tileBody = isTallTile
+      ? `${tileImage}
+    <span style="display:flex;flex-direction:column;gap:6px;padding:12px;text-align:left;align-items:flex-start;flex:1;min-height:0;overflow:hidden">
+      ${tileIcon}
+      ${tileTitle}
+      ${tileDesc}
+      ${countHtml ? `<span style="margin-top:auto">${countHtml}</span>` : ""}
+    </span>`
+      : `<span style="display:flex;align-items:center;gap:10px;padding:12px;text-align:left;width:100%;height:100%;box-sizing:border-box;overflow:hidden">
+      ${tileIcon}
+      <span style="display:flex;flex-direction:column;gap:2px;min-width:0;overflow:hidden">
+        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:calc(var(--lb-font-weight) + 100);font-size:calc(var(--lb-font-size) + 1px);line-height:1.25;letter-spacing:var(--lb-letter-spacing)">${esc(link.title)}</span>
+        ${link.description ? `<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(var(--lb-font-size) - 1px);line-height:1.35;color:var(--lb-text-muted)">${esc(link.description)}</span>` : ""}
+      </span>
+      ${countHtml ? `<span style="margin-left:auto;flex-shrink:0">${countHtml}</span>` : ""}
+    </span>`;
+    return `${cardOpen(`
+    display:flex;flex-direction:${isTallTile ? "column" : "row"};text-decoration:none;width:100%;height:100%;box-sizing:border-box;
+    margin:0;overflow:hidden;
+    background:${cardBg};border:${border};border-radius:var(--lb-card-radius);
+    color:var(--lb-text);font-family:var(--lb-card-font,inherit);
+    transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+    ${backdropBlur}${reveal}
+  `)}
+  ${tileBody}
+${cardClose}
 ${dialogHtml}`;
   }
 

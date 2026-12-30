@@ -122,7 +122,7 @@ describe("generatePrivacyPolicy", () => {
       analyticsRetentionDays: 0,
     });
     expect(policy).toContain("## Data Controller");
-    expect(policy).toContain("LinkBreeze");
+    expect(policy).toContain("Inova Link");
   });
 
   it("includes children's privacy section", () => {

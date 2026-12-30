@@ -450,7 +450,7 @@ export const themes = inovalink.table("themes", {
   dividerColor: text("divider_color").notNull().default(""),
   dividerThickness: text("divider_thickness").notNull().default("1"), // 1–8 (px)
   dividerWidth: text("divider_width").notNull().default("100"), // 20–100 (%)
-  profileLayout: text("profile_layout").notNull().default("classic"), // classic, hero, banner
+  profileLayout: text("profile_layout").notNull().default("classic"), // classic, hero, banner, lista, mosaico
   textAnimation: text("text_animation").notNull().default("none"), // none, typewriter, gradient-flow
 
   // Meta

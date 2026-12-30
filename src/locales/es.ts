@@ -9,7 +9,7 @@ import type { Messages } from "./en";
 
 const es: Messages = {
   meta: {
-    adminTitle: "LinkBreeze — Admin",
+    adminTitle: "Inova Link — Admin",
     status: "reviewed" as const,
   },
 
@@ -64,9 +64,9 @@ const es: Messages = {
     signOut: "Cerrar sesión",
     viewMyPage: "Ver mi página",
     pagesSection: "Páginas",
-    visitSite: "Visitar linkbreeze.omnirise.dev",
+    visitSite: "Inova Link",
     demoBannerLead: "Demo en vivo.",
-    demoBannerVisit: "Visitar LinkBreeze",
+    demoBannerVisit: "Visitar Inova Link",
     demoBannerDeploy: "Despliega tu propia instancia",
     livePreview: "Vista previa en vivo",
   },
@@ -74,7 +74,7 @@ const es: Messages = {
   login: {
     createAccount: "No account yet? Create one",
     title: "Iniciar sesión",
-    subtitle: "Inicia sesión para gestionar tu página de LinkBreeze",
+    subtitle: "Inicia sesión para gestionar tu página de Inova Link",
     username: "Nombre de usuario",
     password: "Contraseña",
     submit: "Iniciar sesión",
@@ -106,7 +106,7 @@ const es: Messages = {
     chooseStartingPoint:
       "Elige un punto de partida. Personaliza todo más tarde.",
     importYourExistingPage: "Importa tu página actual",
-    welcomeTitle: "Bienvenido a LinkBreeze",
+    welcomeTitle: "Bienvenido a Inova Link",
     createAdminTitle: "Crea tu cuenta de administración",
     createAccount: "Crear cuenta",
     creatingAccount: "Creando cuenta…",
@@ -683,6 +683,8 @@ const es: Messages = {
     layoutClassic: "Clásico (avatar + nombre + biografía)",
     layoutHero: "Hero (imagen de portada, nombre superpuesto)",
     layoutBanner: "Banner (imagen ancha sobre el clásico)",
+    layoutLista: "List / Linkfolio (button list, background photo)",
+    layoutMosaico: "Mosaic / Bento (block grid)",
     textAnimNone: "Ninguna",
     textAnimTypewriter: "Máquina de escribir (nombre visible)",
     textAnimGradientFlow: "Degradado en movimiento (nombre visible)",
@@ -849,7 +851,7 @@ const es: Messages = {
       docsDesc: "Docker, migración, temas",
       githubDesc: "Código, issues, versiones",
       discordDesc: "Comunidad, ayuda, comentarios",
-      supportDesc: "Si LinkBreeze te ahorra tiempo, un café lo mantiene gratis para todos.",
+      supportDesc: "Si Inova Link te ahorra tiempo, un café lo mantiene gratis para todos.",
     },
 
     language: {
@@ -1368,7 +1370,7 @@ saveGeneral: "Guardar configuración general",
       "No se pudo guardar el archivo de fuente. Revisa el espacio en disco y los permisos.",
     fontRestoreFailed: "No se pudo restaurar el archivo de fuente incrustado",
     noBackupFile: "No se ha proporcionado ninguna copia de seguridad",
-    invalidBackup: "Copia de seguridad de LinkBreeze no válida",
+    invalidBackup: "Copia de seguridad de Inova Link no válida",
     backupMalformedData:
       "La copia de seguridad contiene datos malformados — las filas no coinciden con el esquema esperado",
     backupMalformedSections: "La copia de seguridad contiene secciones malformadas",
@@ -1621,12 +1623,12 @@ saveGeneral: "Guardar configuración general",
     statusUnknown: "No se pudo determinar la última versión.",
     checksDisabled: "La comprobación automática de actualizaciones está desactivada.",
     staleSource: "No se pudo conectar con {source} - último valor conocido del {time}.",
-    available: "LinkBreeze v{version} está disponible",
+    available: "Inova Link v{version} está disponible",
     running: "Estás usando la v{version}",
     viewReleaseNotes: "Ver notas de la versión",
     checkAgain: "Comprobar de nuevo",
-    updateCommand: "docker pull omnirise/linkbreeze:latest && docker restart linkbreeze",
-    orScript: "o de una vez: curl -fsSL https://linkbreeze.omnirise.dev/update.sh | sh",
+    updateCommand: "",
+    orScript: "",
     dismiss: "Descartar la notificación de actualización",
   },
 };

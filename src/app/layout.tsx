@@ -354,6 +354,19 @@ const outfit = localFont({
   preload: false,
 });
 
+const plusJakarta = localFont({
+  src: [
+    {
+      path: "./fonts/google/plusjakartasans-100900-normal.woff2",
+      weight: "200 800",
+      style: "normal",
+    },
+  ],
+  variable: "--lb-font-plus-jakarta",
+  display: "swap",
+  preload: false,
+});
+
 const pressStart2P = localFont({
   src: [
     {
@@ -547,7 +560,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${clashDisplay.variable} ${satoshi.variable} ${geistMono.variable} ${inter.variable} ${poppins.variable} ${playfair.variable} ${jetbrains.variable} ${spaceGrotesk.variable} ${dmSans.variable} ${lora.variable} ${bebas.variable} ${sora.variable} ${outfit.variable} ${pressStart2P.variable} ${nunito.variable} ${montserrat.variable} ${caveat.variable} ${pacifico.variable} ${abrilFatface.variable} h-full antialiased`}
+      className={`${clashDisplay.variable} ${satoshi.variable} ${geistMono.variable} ${inter.variable} ${poppins.variable} ${playfair.variable} ${jetbrains.variable} ${spaceGrotesk.variable} ${dmSans.variable} ${lora.variable} ${bebas.variable} ${sora.variable} ${outfit.variable} ${plusJakarta.variable} ${pressStart2P.variable} ${nunito.variable} ${montserrat.variable} ${caveat.variable} ${pacifico.variable} ${abrilFatface.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {children}

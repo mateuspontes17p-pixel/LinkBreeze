@@ -396,6 +396,86 @@ export default async function PublicPage({ params, searchParams }: PageProps) {
     },
   };
 
+  // Mosaico (Bento) layout: consecutive link cards become tiles in a grid;
+  // embeds and dividers flush the grid and render full-width, in order.
+  // Tile spans: image/highlighted links get 2x2, every 5th tile goes wide
+  // (4x1), the rest are 2x1; grid-auto-flow: dense packs the holes.
+  const renderMosaicoGroup = (
+    group: (typeof groups)[number],
+    gi: number,
+  ): React.ReactNode[] => {
+    const nodes: React.ReactNode[] = [];
+    let tiles: React.ReactNode[] = [];
+    let tileIdx = 0;
+    const flush = (key: string) => {
+      if (tiles.length) {
+        nodes.push(
+          <div key={key} className="lb-mosaico-grid">
+            {tiles}
+          </div>,
+        );
+        tiles = [];
+      }
+    };
+    group.links.forEach((link, li) => {
+      if (link.type === "embed" && !lockedLinkIds.has(link.id)) {
+        flush(`g${gi}-flush-${li}`);
+        nodes.push(
+          <EmbedWidget
+            key={link.id}
+            url={link.url}
+            title={link.title}
+            linkId={link.id}
+            index={0}
+            baseDelayMs={delays[gi]?.links[li] ?? 0}
+            animationType={theme?.animationType || "lift"}
+            theme={themeInput}
+            requestHost={requestHost}
+          />,
+        );
+      } else if (link.type === "divider") {
+        flush(`g${gi}-flush-${li}`);
+        nodes.push(
+          <DividerElement
+            key={link.id}
+            link={link}
+            index={0}
+            baseDelayMs={delays[gi]?.links[li] ?? 0}
+            theme={themeInput}
+          />,
+        );
+      } else {
+        const span =
+          link.imageUrl || link.isHighlighted
+            ? "2x2"
+            : tileIdx % 5 === 4
+              ? "4x1"
+              : "2x1";
+        tileIdx += 1;
+        tiles.push(
+          <LinkCard
+            key={link.id}
+            link={link}
+            index={0}
+            baseDelayMs={delays[gi]?.links[li] ?? 0}
+            theme={themeInput}
+            pageSlug={slug}
+            page={page}
+            origin={origin}
+            pageFooterText={page.footerText}
+            socialProof={spSocialProofForCards}
+            locked={lockedLinkIds.has(link.id)}
+            lockError={sp.e === "1" && sp.lock === String(link.id)}
+            layout="mosaico"
+            tileSpan={span}
+          />,
+        );
+      }
+    });
+    flush(`g${gi}-end`);
+    return nodes;
+  };
+
   return (
     <>
       {useAurora ? <AuroraBackground /> : null}
@@ -432,7 +512,7 @@ export default async function PublicPage({ params, searchParams }: PageProps) {
           minHeight: "100vh",
           boxSizing: "border-box",
         }}
-        className={`relative flex w-full flex-col${themeInput.linkStyle === "pixel" ? " lb-pixel-mode" : ""}${themeInput.linkStyle === "gel" ? " lb-gel-mode" : ""}`}
+        className={`relative flex w-full flex-col${themeInput.linkStyle === "pixel" ? " lb-pixel-mode" : ""}${themeInput.linkStyle === "gel" ? " lb-gel-mode" : ""}${themeInput.profileLayout === "lista" ? " lb-lista-mode" : ""}${themeInput.profileLayout === "mosaico" ? " lb-mosaico-mode" : ""}`}
         data-alignment={themeInput.alignment || "center"}
       >
       <div
@@ -488,7 +568,9 @@ export default async function PublicPage({ params, searchParams }: PageProps) {
                     alignment={themeInput.alignment as "left" | "center" | "right" | undefined}
                   />
                 ) : null}
-                {group.links.map((link, li) =>
+                {themeInput.profileLayout === "mosaico"
+                  ? renderMosaicoGroup(group, gi)
+                  : group.links.map((link, li) =>
                   link.type === "embed" && !lockedLinkIds.has(link.id) ? (
                     <EmbedWidget
                       key={link.id}

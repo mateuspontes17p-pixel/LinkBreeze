@@ -118,17 +118,14 @@ export function AdminSidebar({
           rail ? "flex-col gap-3 py-4" : "mb-6 gap-2 px-2",
         )}
       >
-        <a
-          href="https://linkbreeze.omnirise.dev/"
-          target="_blank"
-          rel="noopener noreferrer"
-          title={t("visitSite")}
-          aria-label={t("visitSite")}
+        <Link
+          href="/dashboard"
+          aria-label="Inova Link"
           className="flex items-center gap-2 rounded-md transition-opacity hover:opacity-80"
         >
           <Image src="/icon-192.png" alt="Inova Link" width={24} height={24} unoptimized />
           {!rail && <span className="font-heading text-lg font-semibold">Inova Link</span>}
-        </a>
+        </Link>
         <button
           type="button"
           onClick={toggleRail}

@@ -73,8 +73,10 @@ export interface ThemePreset {
   profileLayout: string;
   textAnimation: string;
 
-  // Optional — not set by presets, relies on the DB column default ("").
+  // Optional — not set by most presets, relies on the DB column default ("").
   backgroundImageUrl?: string;
+  /** Optional second font for link cards only (see ThemeInput.cardFontFamily). */
+  cardFontFamily?: string;
 }
 
 /** A ThemePreset is assignable to ThemeInput (used by resolver + tests). */
@@ -391,6 +393,66 @@ export const PRESETS: ThemePreset[] = [
     avatarBorder: "gradient",
     avatarFloat: "true",
     textAnimation: "gradient-flow",
+  },
+  // ── 12. Lista (Linkfolio) ────────────────────────────────────────────
+  // O layout "lista" do Inova Link: avatar + nome + bio e os links como
+  // botões largos um embaixo do outro, no espírito do Linkfolio. Fundo
+  // claro nos neutros quentes da marca; a foto de fundo entra pelo
+  // personalizador (tipo de fundo "Imagem") ou pelo ajuste da página.
+  // Outfit nos títulos, Plus Jakarta Sans nos botões.
+  {
+    ...base,
+    mode: "light",
+    name: "Lista (Linkfolio)",
+    backgroundType: "gradient",
+    backgroundValue: "#F4F1EA,#ECE7DC",
+    backgroundAngle: "180deg",
+    fontFamily: "outfit",
+    cardFontFamily: "plus-jakarta",
+    primaryColor: "#1F4E3D",
+    secondaryColor: "#D97736",
+    cardBackground: "#FFFFFF",
+    cardBorderColor: "#D8D2C5",
+    textColor: "#1B2A24",
+    mutedTextColor: "#4D5E57",
+    linkStyle: "rounded",
+    animationType: "lift",
+    radius: "12px",
+    borderWidth: "1px",
+    shadowStrength: "soft",
+    hoverEffect: "lift",
+    fontWeight: "600",
+    buttonSize: "lg",
+    containerWidth: "540px",
+    profileLayout: "lista",
+  },
+  // ── 13. Mosaico (Bento) ──────────────────────────────────────────────
+  // O layout "mosaico": os links viram blocos numa grade (estilo Bento) —
+  // bloco com imagem ou destaque ocupa 2×2, os demais dividem a grade.
+  // Mesma base clara da marca; cartões brancos com a linha quente.
+  {
+    ...base,
+    mode: "light",
+    name: "Mosaico (Bento)",
+    backgroundType: "solid",
+    backgroundValue: "#F4F1EA",
+    fontFamily: "outfit",
+    cardFontFamily: "plus-jakarta",
+    primaryColor: "#1F4E3D",
+    secondaryColor: "#D97736",
+    cardBackground: "#FFFFFF",
+    cardBorderColor: "#D8D2C5",
+    textColor: "#1B2A24",
+    mutedTextColor: "#4D5E57",
+    linkStyle: "rounded",
+    animationType: "lift",
+    radius: "16px",
+    borderWidth: "1px",
+    shadowStrength: "soft",
+    hoverEffect: "lift",
+    fontWeight: "600",
+    containerWidth: "720px",
+    profileLayout: "mosaico",
   },
 ];
 

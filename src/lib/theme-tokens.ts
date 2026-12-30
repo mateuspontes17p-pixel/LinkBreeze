@@ -33,6 +33,7 @@ export const FONT_REGISTRY: Record<string, string> = {
   bebas: "var(--lb-font-bebas), Impact, sans-serif",
   sora: "var(--lb-font-sora), sans-serif",
   outfit: "var(--lb-font-outfit), sans-serif",
+  "plus-jakarta": "var(--lb-font-plus-jakarta), sans-serif",
   "press-start": "'Press Start 2P', var(--lb-font-press-start), monospace",
   nunito: "var(--lb-font-nunito), sans-serif",
   montserrat: "var(--lb-font-montserrat), sans-serif",

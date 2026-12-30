@@ -13,6 +13,7 @@ export const FONT_OPTIONS = [
   { id: "bebas", label: "Bebas Neue", sample: "Aa" },
   { id: "sora", label: "Sora", sample: "Aa" },
   { id: "outfit", label: "Outfit", sample: "Aa" },
+  { id: "plus-jakarta", label: "Plus Jakarta Sans", sample: "Aa" },
   { id: "nunito", label: "Nunito", sample: "Aa" },
   { id: "press-start", label: "Press Start 2P", sample: "8b" },
   { id: "montserrat", label: "Montserrat", sample: "Aa" },
@@ -128,6 +129,8 @@ export const PROFILE_LAYOUTS = [
   { value: "classic", label: "layoutClassic" },
   { value: "hero", label: "layoutHero" },
   { value: "banner", label: "layoutBanner" },
+  { value: "lista", label: "layoutLista" },
+  { value: "mosaico", label: "layoutMosaico" },
 ] as const;
 
 export const TEXT_ANIMATIONS = [

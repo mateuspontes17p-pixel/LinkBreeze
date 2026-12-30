@@ -309,6 +309,32 @@ a.lb-share-link:hover { color: var(--lb-text); }
 
 /* ── Link card hover (CSS-based so prefers-reduced-motion can gate it) ──── */
 .lb-link-card { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+
+/* Lista (Linkfolio) mode: wide buttons with a soft, grounded shadow over
+   the page background (photo or color), Linkfolio-style. */
+main.lb-lista-mode .lb-link-card {
+  box-shadow: 0 1px 2px rgba(27, 42, 36, 0.05), 0 10px 30px -14px rgba(27, 42, 36, 0.25);
+}
+main.lb-lista-mode .lb-link-card:hover {
+  box-shadow: 0 2px 4px rgba(27, 42, 36, 0.06), 0 14px 34px -14px rgba(27, 42, 36, 0.3);
+}
+
+/* Mosaico (Bento) mode: links render as tiles in a dense 4-column grid.
+   The tile wrapper (.lb-mosaico-tile) carries the grid span; the card
+   inside stretches to fill it. */
+.lb-mosaico-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 92px;
+  grid-auto-flow: dense;
+  gap: 10px;
+  margin: 0 0 var(--lb-spacing);
+}
+.lb-mosaico-tile { min-width: 0; min-height: 0; }
+.lb-mosaico-tile .lb-link-card { height: 100%; }
+@media (max-width: 480px) {
+  .lb-mosaico-grid { grid-auto-rows: 84px; gap: 8px; }
+}
 .lb-link-card:hover { border-color: var(--lb-accent); box-shadow: var(--lb-shadow); }
 .lb-link-card[data-hover="lift"]:hover { transform: translateY(-3px); }
 .lb-link-card[data-hover="scale"]:hover { transform: scale(1.02); }

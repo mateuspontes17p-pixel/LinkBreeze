@@ -16,7 +16,7 @@
 
 const en = {
   meta: {
-    adminTitle: "LinkBreeze — Admin",
+    adminTitle: "Inova Link — Admin",
     // `machine` until a native reviewer signs off; picker shows a beta marker.
     status: "reviewed" as const,
   },
@@ -72,9 +72,9 @@ const en = {
     signOut: "Sign out",
     viewMyPage: "View my page",
     pagesSection: "Pages",
-    visitSite: "Visit linkbreeze.omnirise.dev",
+    visitSite: "Inova Link",
     demoBannerLead: "Live demo.",
-    demoBannerVisit: "Visit LinkBreeze",
+    demoBannerVisit: "Visit Inova Link",
     demoBannerDeploy: "Deploy your own instance",
     livePreview: "Live preview",
   },
@@ -82,7 +82,7 @@ const en = {
   login: {
     createAccount: "No account yet? Create one",
     title: "Sign in",
-    subtitle: "Sign in to manage your LinkBreeze page",
+    subtitle: "Sign in to manage your Inova Link page",
     username: "Username",
     password: "Password",
     submit: "Sign in",
@@ -116,7 +116,7 @@ const en = {
     chooseStartingPoint: "Choose a starting point. Customize everything later.",
 
     importYourExistingPage: "Import your existing page",
-    welcomeTitle: "Welcome to LinkBreeze",
+    welcomeTitle: "Welcome to Inova Link",
     createAdminTitle: "Create your admin account",
     createAccount: "Create account",
     creatingAccount: "Creating account…",
@@ -753,6 +753,8 @@ const en = {
     layoutClassic: "Classic (avatar + name + bio)",
     layoutHero: "Hero (image banner, name overlaid)",
     layoutBanner: "Banner (wide image above classic)",
+    layoutLista: "List / Linkfolio (button list, background photo)",
+    layoutMosaico: "Mosaic / Bento (block grid)",
     textAnimNone: "None",
     textAnimTypewriter: "Typewriter (display name)",
     textAnimGradientFlow: "Gradient flow (display name)",
@@ -916,7 +918,7 @@ const en = {
       docsDesc: "Docker, migration, theming",
       githubDesc: "Source, issues, releases",
       discordDesc: "Community, help, feedback",
-      supportDesc: "If LinkBreeze saves you time, a coffee keeps it free for everyone.",
+      supportDesc: "If Inova Link saves you time, a coffee keeps it free for everyone.",
     },
 
     language: {
@@ -1469,7 +1471,7 @@ privacyPlaceholder: "# Privacy Policy\n\nThis page uses privacy-respecting analy
     fontStoreFailed: "Could not store the font file. Check disk space and permissions.",
     fontRestoreFailed: "Could not restore the embedded font file",
     noBackupFile: "No backup file provided",
-    invalidBackup: "Not a valid LinkBreeze backup",
+    invalidBackup: "Not a valid Inova Link backup",
     backupMalformedData: "Backup contains malformed data — rows do not match the expected schema",
     backupMalformedSections: "Backup contains malformed sections",
     backupMalformedFonts: "Backup contains malformed custom fonts",
@@ -1728,12 +1730,12 @@ privacyPlaceholder: "# Privacy Policy\n\nThis page uses privacy-respecting analy
     statusUnknown: "The latest version could not be determined.",
     checksDisabled: "Automatic update checks are currently turned off.",
     staleSource: "Couldn't reach {source} - showing the last known value from {time}.",
-    available: "LinkBreeze v{version} is available",
+    available: "Inova Link v{version} is available",
     running: "You're running v{version}",
     viewReleaseNotes: "View release notes",
     checkAgain: "Check again",
-    updateCommand: "docker pull omnirise/linkbreeze:latest && docker restart linkbreeze",
-    orScript: "or one-shot: curl -fsSL https://linkbreeze.omnirise.dev/update.sh | sh",
+    updateCommand: "",
+    orScript: "",
     dismiss: "Dismiss update notification",
   },
 };

@@ -102,7 +102,7 @@ async function fetchPage(
     const res = await fetch(url.toString(), {
       headers: {
         "User-Agent":
-          "Mozilla/5.0 (compatible; LinkBreeze-Importer/1.0; +https://github.com/Manak-hash/LinkBreeze)",
+          "Mozilla/5.0 (compatible; InovaLink-Importer/1.0)",
         Accept: "text/html,application/xhtml+xml",
         "Accept-Language": "en-US,en;q=0.9",
       },

@@ -247,7 +247,7 @@ export async function applyBackupPayload(
     !Array.isArray(parsed.settings) ||
     !Array.isArray(parsed.themes)
   ) {
-    return validationError("Not a valid LinkBreeze backup");
+    return validationError("Not a valid Inova Link backup");
   }
 
   if (parsed.version !== SUPPORTED_BACKUP_VERSION) {

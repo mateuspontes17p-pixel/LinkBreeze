@@ -70,10 +70,6 @@ function sourceRow(
   );
 }
 
-// Where the "Latest on the website" row links: the website's changelog
-// lists the newest release.
-const WEBSITE_CHANGELOG_URL = "https://linkbreeze.omnirise.dev/changelog";
-
 export function UpdateStatusCard({ initial, checksEnabled }: UpdateStatusCardProps) {
   const t = useTranslations("update");
   const locale = useLocale();
@@ -113,7 +109,7 @@ export function UpdateStatusCard({ initial, checksEnabled }: UpdateStatusCardPro
             <dd className="font-medium">v{status.currentVersion}</dd>
           </div>
           {sourceRow(t("githubLatest"), status.github)}
-          {sourceRow(t("websiteLatest"), status.website, WEBSITE_CHANGELOG_URL)}
+          {sourceRow(t("websiteLatest"), status.website)}
         </dl>
 
         {status.hasUpdate && status.latestVersion ? (

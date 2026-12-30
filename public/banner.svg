@@ -176,16 +176,4 @@
     Next.js · SQLite · Docker · TypeScript · MIT License
   </text>
 
-  <!-- ════════════════════════════════════════════════
-       OmniRise badge — bottom right corner
-       ════════════════════════════════════════════════ -->
-  <rect x="1100" y="570" width="160" height="36" rx="18"
-        fill="#533fd6" opacity="0.15"/>
-  <text x="1180" y="594"
-        font-family="Inter, sans-serif"
-        font-size="13" font-weight="500"
-        fill="#a78bfa"
-        text-anchor="middle">
-    An OmniRise Project
-  </text>
 </svg>

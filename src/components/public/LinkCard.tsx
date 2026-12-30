@@ -19,6 +19,10 @@ interface LinkCardProps {
   locked?: boolean;
   /** Link-Lock: last unlock attempt failed — show the error hint. */
   lockError?: boolean;
+  /** Page layout variant - "mosaico" renders the Bento tile + grid wrapper. */
+  layout?: string;
+  /** Grid span for the mosaico tile wrapper, e.g. "2x1", "2x2", "4x1". */
+  tileSpan?: string;
 }
 
 /**
@@ -41,8 +45,21 @@ export function LinkCard({
   socialProof,
   locked = false,
   lockError = false,
+  layout,
+  tileSpan,
 }: LinkCardProps & { socialProof?: { showLinks: boolean; min: number } }) {
-  const html = buildLinkCardHtml({ link, theme, index, baseDelayMs, pageSlug, page, origin, pageFooterText, socialProof, locked, lockError });
+  const html = buildLinkCardHtml({ link, theme, index, baseDelayMs, pageSlug, page, origin, pageFooterText, socialProof, locked, lockError, layout, tileSpan });
+
+  if (layout === "mosaico") {
+    const [col = "2", row = "1"] = (tileSpan ?? "2x1").split("x");
+    return (
+      <div
+        className="lb-mosaico-tile"
+        style={{ gridColumn: `span ${col}`, gridRow: `span ${row}` }}
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    );
+  }
 
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }

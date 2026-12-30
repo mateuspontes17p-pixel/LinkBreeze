@@ -90,7 +90,7 @@ export function buildOpenApiDocument(): Json {
   return {
     openapi: "3.1.0",
     info: {
-      title: "LinkBreeze API",
+      title: "Inova Link API",
       version,
       license: { name: "MIT", identifier: "MIT" },
       description:

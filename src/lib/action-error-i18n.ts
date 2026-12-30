@@ -114,7 +114,7 @@ const MESSAGE_KEYS: Record<string, string> = {
 
   // data / backup
   "No backup file provided": "noBackupFile",
-  "Not a valid LinkBreeze backup": "invalidBackup",
+  "Not a valid Inova Link backup": "invalidBackup",
   "Backup contains malformed data — rows do not match the expected schema": "backupMalformedData",
   "Backup contains malformed sections": "backupMalformedSections",
   "Backup contains malformed custom fonts": "backupMalformedFonts",

@@ -1,5 +1,6 @@
 import * as React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { NextIntlClientProvider } from "next-intl";
 import { getSession } from "@/lib/auth";
 import { isDemoMode } from "@/lib/demo";
@@ -108,17 +109,14 @@ export default async function AdminLayout({
             {/* Mobile top bar */}
             <header className="flex items-center justify-between gap-2 border-b border-border px-4 py-3 md:hidden">
               <div className="flex items-center gap-2">
-                <a
-                  href="https://linkbreeze.omnirise.dev/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={t("visitSite")}
-                  aria-label={t("visitSite")}
+                <Link
+                  href="/dashboard"
+                  aria-label="Inova Link"
                   className="flex items-center gap-2 rounded-md transition-opacity hover:opacity-80"
                 >
                   <Image src="/icon-192.png" alt="Inova Link" width={24} height={24} unoptimized />
                   <span className="font-heading font-semibold">Inova Link</span>
-                </a>
+                </Link>
               </div>
               <div className="flex items-center gap-2">
                 <React.Suspense fallback={null}>
@@ -141,13 +139,9 @@ export default async function AdminLayout({
                 {isDemoMode && (
                   <div className="mb-4 shrink-0 rounded-lg border border-violet/30 bg-violet/10 px-4 py-3 text-sm text-lavender">
                     <strong>{t("demoBannerLead")}</strong>{" "}
-                    <a href="https://linkbreeze.omnirise.dev/" className="underline hover:text-foreground" target="_blank" rel="noopener noreferrer">
-                      {t("demoBannerVisit")}
-                    </a>
+                    {t("demoBannerVisit")}
                     {" · "}
-                    <a href="https://github.com/Manak-hash/LinkBreeze" className="underline hover:text-foreground" target="_blank" rel="noopener noreferrer">
-                      {t("demoBannerDeploy")}
-                    </a>
+                    {t("demoBannerDeploy")}
                   </div>
                 )}
                 {children}

@@ -10,12 +10,13 @@ import { getSetting, updateSetting } from "@/server/queries";
  * The file is fetched from the repo's raw URL, cached for 24h in the DB.
  */
 
-const VERSION_URL =
-  "https://linkbreeze.omnirise.dev/latest-version.json";
+// Inova Link fork is self-maintained: update checks no longer contact
+// the manufacturer's site or repo. Both endpoints point at a dead local
+// address so the fetch fails fast and the existing catch paths resolve
+// to "no update" — no external request ever leaves this deployment.
+const VERSION_URL = "http://127.0.0.1:9/latest-version.json";
 
-// Unauthenticated GitHub API — 60 req/h per IP is plenty for a 24h-cached check.
-const GITHUB_RELEASE_URL =
-  "https://api.github.com/repos/OmniRise/LinkBreeze/releases/latest";
+const GITHUB_RELEASE_URL = "http://127.0.0.1:9/github-release";
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 

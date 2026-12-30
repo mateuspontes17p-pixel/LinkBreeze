@@ -206,7 +206,7 @@ describe("restoreScheduledBackup", () => {
     mocks.readBackupFile.mockResolvedValueOnce(JSON.stringify({ version: 1 }));
     mocks.applyBackupPayload.mockResolvedValueOnce({
       success: false,
-      error: "Not a valid LinkBreeze backup",
+      error: "Not a valid Inova Link backup",
       errorCode: "validation",
     });
 

@@ -138,7 +138,7 @@ export const customSchema = z.object({
     .regex(/^\d+$/, "Invalid width")
     .refine((v) => Number(v) >= 20 && Number(v) <= 100, "Width out of range")
     .optional(),
-  profileLayout: z.enum(["classic", "hero", "banner"]).optional(),
+  profileLayout: z.enum(["classic", "hero", "banner", "lista", "mosaico"]).optional(),
   textAnimation: z.enum(["none", "typewriter", "gradient-flow"]).optional(),
 });
 
