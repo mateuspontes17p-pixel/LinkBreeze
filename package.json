@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "vercel-build": "next build && node scripts/conferir-teste.mjs",
+    "vercel-build": "next build && node scripts/diagnostico-banco.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -38,6 +38,7 @@
     "next-intl": "^4.17.5",
     "otpauth": "^9.6.0",
     "passkit-generator": "^3.7.2",
+    "pg": "8.23.1",
     "postgres": "3.4.7",
     "qrcode": "^1.5.4",
     "react": "19.3.1",
