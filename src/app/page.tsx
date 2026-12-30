@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { PaginaInicial } from "@/components/inova/PaginaInicial";
 import { getSession } from "@/lib/auth";
+import { entradaDeTesteLigada } from "@/lib/inova/entrada-de-teste";
 import { getUserCount } from "@/server/queries";
 
 export const dynamic = "force-dynamic";
@@ -19,13 +21,16 @@ export const metadata: Metadata = {
 };
 
 export default async function RootPage() {
-  // First-run: send to setup wizard.
-  if ((await getUserCount()) === 0) {
-    redirect("/setup");
-  }
+  // No endereço de teste a página aparece sempre: ainda não há senha nem dono a criar.
+  if (!entradaDeTesteLigada((await headers()).get("host"))) {
+    // First-run: send to setup wizard.
+    if ((await getUserCount()) === 0) {
+      redirect("/setup");
+    }
 
-  // Quem já entrou cai direto no painel.
-  if (await getSession()) redirect("/dashboard");
+    // Quem já entrou cai direto no painel.
+    if (await getSession()) redirect("/dashboard");
+  }
 
   return (
     <div className="lb-painel min-h-dvh w-full">

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/session-token";
+import { CAMINHO_DA_ENTRADA_DE_TESTE, entradaDeTesteLigada } from "@/lib/inova/entrada-de-teste";
 import {
   LOCALE_COOKIE,
   LOCALE_HEADER,
@@ -170,6 +171,12 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  // Só no endereço de teste: entrar e criar o dono não pedem senha.
+  const semSenha = entradaDeTesteLigada(request.headers.get("host"));
+  if (semSenha && (pathname === "/login" || pathname === "/setup")) {
+    return NextResponse.redirect(new URL(CAMINHO_DA_ENTRADA_DE_TESTE, request.url));
+  }
+
   // ── 3. Admin auth gate ───────────────────────────────────────────────────
   // Always allow the explicit public set.
   if (PUBLIC_EXACT.has(pathname)) {
@@ -202,6 +209,11 @@ export async function proxy(request: NextRequest) {
     // DB-backed check. Defense-in-depth split: the proxy is the fast first
     // gate, getSession() is the second.
     if (!sessionCookie || !verifyToken(sessionCookie)) {
+      if (semSenha) {
+        const entrada = new URL(CAMINHO_DA_ENTRADA_DE_TESTE, request.url);
+        entrada.searchParams.set("de", pathname);
+        return NextResponse.redirect(entrada);
+      }
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("from", pathname);
       return NextResponse.redirect(loginUrl);
