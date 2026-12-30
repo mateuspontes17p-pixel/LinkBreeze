@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- "Entrar" recarrega a página de propósito: a entrada passa pelo servidor. */
 /**
  * Página de entrada do Inova Link, na mesma ordem de blocos da página oficial
  * do LinkBreeze (cabeçalho, chamada, temas, passos, recursos, player, troca de
@@ -206,7 +207,7 @@ export function PaginaInicial() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" nativeButton={false} render={<Link href="/login" />}>
+            <Button variant="ghost" nativeButton={false} render={<a href="/login" />}>
               Entrar
             </Button>
             <Button nativeButton={false} render={<Link href="/cadastro" />}>
@@ -230,7 +231,7 @@ export function PaginaInicial() {
             <Button size="lg" nativeButton={false} render={<Link href="/cadastro" />}>
               Criar minha conta
             </Button>
-            <Button size="lg" variant="outline" nativeButton={false} render={<Link href="/login" />}>
+            <Button size="lg" variant="outline" nativeButton={false} render={<a href="/login" />}>
               Entrar
             </Button>
           </div>
@@ -403,7 +404,7 @@ export function PaginaInicial() {
             <Button size="lg" nativeButton={false} render={<Link href="/cadastro" />}>
               Criar minha conta agora
             </Button>
-            <Button size="lg" variant="outline" nativeButton={false} render={<Link href="/login" />}>
+            <Button size="lg" variant="outline" nativeButton={false} render={<a href="/login" />}>
               Entrar
             </Button>
             <Button size="lg" variant="ghost" nativeButton={false} render={<a href="#duvidas" />}>
@@ -432,9 +433,9 @@ export function PaginaInicial() {
             <Link href="/cadastro" className="text-muted-foreground hover:text-foreground">
               Criar conta
             </Link>
-            <Link href="/login" className="text-muted-foreground hover:text-foreground">
+            <a href="/login" className="text-muted-foreground hover:text-foreground">
               Entrar
-            </Link>
+            </a>
           </nav>
         </div>
         <p className="border-t border-border py-4 text-center text-xs text-muted-foreground">© 2026 Inovai Shop</p>

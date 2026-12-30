@@ -9,11 +9,15 @@ import * as schema from "./schema";
  */
 const endereco = process.env.DATABASE_URL ?? "postgres://sem-banco:sem-banco@127.0.0.1:1/sem-banco";
 
+// postgres 3.x: a 4.x, recém-lançada, deixava consultas paradas no pooler do
+// Supabase. `max_pipeline: 1` manda uma consulta por vez em cada conexão.
 const cliente = postgres(endereco, {
   max: Number(process.env.DATABASE_POOL_MAX ?? 5),
   prepare: false,
+  // Existe na biblioteca, mas falta nos tipos.
+  ...({ max_pipeline: 1 } as object),
   idle_timeout: 20,
-  connect_timeout: 10,
+  connect_timeout: 8,
   connection: { search_path: "inovalink" },
 });
 

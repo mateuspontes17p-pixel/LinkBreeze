@@ -9,6 +9,24 @@ export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
 
   await ensureSecretKey();
+  void avisarSeOBancoNaoResponder();
+}
+
+/** Deixa um erro legível no registro quando o banco não responde. */
+async function avisarSeOBancoNaoResponder(): Promise<void> {
+  try {
+    const [{ db }, { sql }] = await Promise.all([import("@/db"), import("drizzle-orm")]);
+    let relogio: ReturnType<typeof setTimeout> | undefined;
+    const limite = new Promise<never>((_, recusar) => {
+      relogio = setTimeout(() => recusar(new Error("sem resposta em 8 segundos")), 8_000);
+    });
+    await Promise.race([db.execute(sql`select 1`), limite]).finally(() => clearTimeout(relogio));
+  } catch (erro) {
+    const causa = erro instanceof Error ? (erro.cause instanceof Error ? erro.cause.message : erro.message) : String(erro);
+    console.error(
+      `[banco] O banco não respondeu: ${causa}. Confira a DATABASE_URL: pooler de transação do Supabase, porta 6543.`,
+    );
+  }
 }
 
 /**

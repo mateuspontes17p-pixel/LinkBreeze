@@ -1,11 +1,11 @@
 "use client";
+/* eslint-disable @next/next/no-html-link-for-pages -- "Entrar" recarrega a página de propósito: a entrada passa pelo servidor. */
 
 /**
  * Cadastro aberto com o mesmo desenho da tela de entrada do LinkBreeze
  * (cartão, campos e botões da base); só mudam os campos e os textos.
  */
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 
@@ -109,9 +109,9 @@ export function FormularioCadastro({ enderecoInicial = "" }: { enderecoInicial?:
             <Button type="submit" className="w-full" disabled={enviando}>
               {enviando ? "Criando…" : "Criar minha página"}
             </Button>
-            <Link href="/login" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+            <a href="/login" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
               Já tem conta? Entrar
-            </Link>
+            </a>
           </CardFooter>
         </form>
       </Card>

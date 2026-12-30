@@ -482,6 +482,9 @@ const abrilFatface = localFont({
   preload: false,
 });
 
+// Uma página parada falha em 30 segundos, não em 5 minutos.
+export const maxDuration = 30;
+
 export async function generateMetadata(): Promise<Metadata> {
   // Resolve the origin from request headers (or BASE_URL env) so metadata
   // resolves correctly on every self-hosted instance, not just the demo.

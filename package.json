@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "next build && node scripts/conferir-teste.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -37,7 +38,7 @@
     "next-intl": "^4.17.5",
     "otpauth": "^9.6.0",
     "passkit-generator": "^3.7.2",
-    "postgres": "^4.4.0",
+    "postgres": "3.4.7",
     "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
