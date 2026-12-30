@@ -1051,12 +1051,6 @@ export async function createFirstUser(
   });
 }
 
-/** O administrador mais antigo que ainda pode entrar. */
-export async function getPrimeiroDono(): Promise<UserRow | null> {
-  const rows = await db.select().from(users).where(eq(users.role, "admin")).orderBy(users.id);
-  return rows.find((u) => u.status !== "disabled") ?? null;
-}
-
 export async function updateUserPassword(
   userId: number,
   passwordHash: string,

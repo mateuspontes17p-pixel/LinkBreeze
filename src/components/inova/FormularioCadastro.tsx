@@ -17,14 +17,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { ajustarEndereco, PREFIXO_ENDERECO } from "@/lib/inova/endereco";
 import { criarContaAction, type ResultadoDoCadastro } from "@/server/actions/cadastro";
 
-export function FormularioCadastro({
-  enderecoInicial = "",
-  semSenha = false,
-}: {
-  enderecoInicial?: string;
-  /** Só no endereço de teste: o campo de senha some. */
-  semSenha?: boolean;
-}) {
+export function FormularioCadastro({ enderecoInicial = "" }: { enderecoInicial?: string }) {
   const router = useRouter();
   const [endereco, setEndereco] = useState(enderecoInicial);
   const [erro, setErro] = useState<Extract<ResultadoDoCadastro, { ok: false }> | null>(null);
@@ -90,20 +83,18 @@ export function FormularioCadastro({
               <Input id="whatsapp" name="whatsapp" type="tel" inputMode="tel" autoComplete="tel-national" required />
               {aviso("whatsapp")}
             </div>
-            {semSenha ? null : (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="senha">Senha</Label>
-                <PasswordInput
-                  id="senha"
-                  name="senha"
-                  autoComplete="new-password"
-                  labels={{ show: "Mostrar senha", hide: "Ocultar senha" }}
-                  required
-                />
-                <p className="text-xs text-muted-foreground">8 ou mais, com letras e números.</p>
-                {aviso("senha")}
-              </div>
-            )}
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="senha">Senha</Label>
+              <PasswordInput
+                id="senha"
+                name="senha"
+                autoComplete="new-password"
+                labels={{ show: "Mostrar senha", hide: "Ocultar senha" }}
+                required
+              />
+              <p className="text-xs text-muted-foreground">8 ou mais, com letras e números.</p>
+              {aviso("senha")}
+            </div>
             <label className="mb-4 flex items-start gap-2 text-sm text-muted-foreground">
               <input type="checkbox" name="aceitaContato" className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]" />
               <span>Quero receber dicas e novidades da Inovai Shop por e-mail e WhatsApp.</span>

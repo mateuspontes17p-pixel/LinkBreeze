@@ -5,12 +5,10 @@ import { headers } from "next/headers";
 import { createSession, hashPassword } from "@/lib/auth";
 import { demoGuard } from "@/lib/demo-guard";
 import { conferirCadastro, type CampoDoCadastro } from "@/lib/inova/cadastro";
-import { entradaDeTesteLigada } from "@/lib/inova/entrada-de-teste";
 import { TEMA_DA_MARCA } from "@/lib/inova/tema-da-conta";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/rate-limit-ip";
 import { recordAudit } from "@/server/audit";
-import { donoDeTeste, senhaQueNinguemSabe } from "@/server/inova/dono-de-teste";
 import { criarContaAberta, getPapelDeMembro, getUserCount } from "@/server/queries";
 
 export type ResultadoDoCadastro =
@@ -27,9 +25,7 @@ const FECHADO = "O cadastro ainda não está aberto.";
 export async function criarContaAction(formData: FormData): Promise<ResultadoDoCadastro> {
   if (demoGuard()) return { ok: false, mensagem: FECHADO };
 
-  const cabecalhos = await headers();
-  const semSenha = entradaDeTesteLigada(cabecalhos.get("host"));
-  const ip = clientIp(cabecalhos);
+  const ip = clientIp(await headers());
   // Um teto por origem e outro geral, para ninguém encher o banco de contas.
   if (!rateLimit(`cadastro:${ip}`, 5, 60_000).ok || !rateLimit("cadastro:geral", 30, 60_000).ok) {
     return { ok: false, mensagem: MUITAS_TENTATIVAS };
@@ -39,15 +35,12 @@ export async function criarContaAction(formData: FormData): Promise<ResultadoDoC
     endereco: String(formData.get("endereco") ?? ""),
     email: String(formData.get("email") ?? ""),
     whatsapp: String(formData.get("whatsapp") ?? ""),
-    // No endereço de teste ninguém digita senha.
-    senha: semSenha ? senhaQueNinguemSabe() : String(formData.get("senha") ?? ""),
+    senha: String(formData.get("senha") ?? ""),
   });
   if (!conferencia.ok) {
     return { ok: false, campo: conferencia.campo, mensagem: conferencia.mensagem };
   }
   const { endereco, email, whatsapp, senha } = conferencia.dados;
-
-  if (semSenha) await donoDeTeste();
 
   // Antes do primeiro dono da instalação, ninguém de fora cria conta.
   const papelId = (await getUserCount()) > 0 ? await getPapelDeMembro() : null;
