@@ -56,7 +56,8 @@ function buildCsp(): { key: string; value: string } {
   // Inova Link: os editores dos dois modelos (OpenBento e Linkfolio) rodam em
   // instâncias próprias e abrem em iframe no painel. Só as origens listadas
   // em MODELO_EDITOR_ORIGINS (separadas por espaço) entram no frame-src.
-  const editorFrameOrigins = (process.env.MODELO_EDITOR_ORIGINS || "")
+  // Sem a variável, valem os dois editores de hoje; defini-la substitui a lista.
+  const editorFrameOrigins = (process.env.MODELO_EDITOR_ORIGINS ?? "https://bento.inovavitrine.online https://inovavitrine.online")
     .split(/\s+/)
     .filter((o) => /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(o))
     .map((o) => ` ${o}`)

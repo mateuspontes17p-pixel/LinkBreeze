@@ -17,5 +17,6 @@ window.parent.postMessage(
 - O painel só aceita a mensagem se vier do iframe aberto, da origem configurada
   (`NEXT_PUBLIC_EDITOR_BENTO_URL` / `NEXT_PUBLIC_EDITOR_LISTA_URL`), e valida tudo em `src/lib/inova/modelo-pagina.ts`
   (https/relativo apenas, sem `data:`, limites de tamanho). A dona é conferida no servidor pela sessão.
-- CSP: as origens dos editores entram no `frame-src` via `MODELO_EDITOR_ORIGINS` (separadas por espaço).
+- CSP do painel: as origens dos editores entram no `frame-src` via `MODELO_EDITOR_ORIGINS` (separadas por espaço; padrão: `https://bento.inovavitrine.online https://inovavitrine.online`).
+- CSP dos editores: eles precisam permitir o painel em `frame-ancestors` e não mandar `X-Frame-Options` (ver `public/_headers` e `apps/bento/deploy/nginx-inova.conf.template` no clickivenda).
 - Banco: `supabase/inovalink-fase2-modelo.sql` (colunas `pages.model` e `pages.model_config`), aplicado só no deploy.
