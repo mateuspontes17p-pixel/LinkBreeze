@@ -51,6 +51,7 @@ const ar: Messages = {
     dashboard: "لوحة التحكم",
     links: "الروابط",
     theme: "المظهر",
+    modelo: "Template",
     settings: "الإعدادات",
     profile: "الملف الشخصي",
     myPage: "صفحتي",

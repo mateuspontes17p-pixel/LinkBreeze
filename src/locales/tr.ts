@@ -50,6 +50,7 @@ const tr: Messages = {
     dashboard: "Panel",
     links: "Bağlantılar",
     theme: "Tema",
+    modelo: "Template",
     settings: "Ayarlar",
     profile: "Profil",
     myPage: "Sayfam",

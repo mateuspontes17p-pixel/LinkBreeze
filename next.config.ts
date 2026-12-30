@@ -53,6 +53,15 @@ function buildCsp(): { key: string; value: string } {
   // script-src so the operator's analytics `<script src="...">` tags load
   // without being blocked by CSP. Example:
   //   EXTRA_SCRIPT_SRC=plausible.io umami.is matomo.example.com
+  // Inova Link: os editores dos dois modelos (OpenBento e Linkfolio) rodam em
+  // instâncias próprias e abrem em iframe no painel. Só as origens listadas
+  // em MODELO_EDITOR_ORIGINS (separadas por espaço) entram no frame-src.
+  const editorFrameOrigins = (process.env.MODELO_EDITOR_ORIGINS || "")
+    .split(/\s+/)
+    .filter((o) => /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(o))
+    .map((o) => ` ${o}`)
+    .join("");
+
   const extraScriptSrc = (process.env.EXTRA_SCRIPT_SRC || "")
     .split(/\s+/)
     .filter(Boolean)
@@ -77,7 +86,7 @@ function buildCsp(): { key: string; value: string } {
       // but redirects to www.google.com to serve tiles — both must be allowed.
       // New providers (embed follow-up): odysee.com (inline), www.tiktok.com,
       // cal.com, docs.google.com (Forms) and tally.so (click-to-open modals).
-      "frame-src 'self' https://www.youtube-nocookie.com https://open.spotify.com https://player.vimeo.com https://w.soundcloud.com https://bandcamp.com https://maps.google.com https://www.google.com https://odysee.com https://www.tiktok.com https://cal.com https://docs.google.com https://tally.so",
+      "frame-src 'self' https://www.youtube-nocookie.com https://open.spotify.com https://player.vimeo.com https://w.soundcloud.com https://bandcamp.com https://maps.google.com https://www.google.com https://odysee.com https://www.tiktok.com https://cal.com https://docs.google.com https://tally.so" + editorFrameOrigins,
       frameAncestors,
       "base-uri 'self'",
       // Link-Lock: the gate dialog hands off to /go via a _blank form and /go

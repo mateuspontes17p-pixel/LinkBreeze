@@ -88,6 +88,8 @@ create table inovalink."pages" (
   "is_published" boolean not null default true,
   "created_at" text collate "C" not null default (to_char(timezone('utc', now()), 'YYYY-MM-DD HH24:MI:SS')),
   "user_id" integer,
+  "model" text not null default 'inova-link',
+  "model_config" text,
   "seo_title" text not null default '',
   "seo_description" text not null default '',
   "footer_text" text not null default 'Inova Link',

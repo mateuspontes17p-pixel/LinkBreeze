@@ -50,6 +50,7 @@ const ru: Messages = {
     dashboard: "Дашборд",
     links: "Ссылки",
     theme: "Тема",
+    modelo: "Template",
     settings: "Настройки",
     profile: "Профиль",
     myPage: "Моя страница",

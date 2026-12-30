@@ -8,6 +8,7 @@ import {
   Link as LinkIcon,
   User,
   Palette,
+  LayoutGrid,
   Settings,
   ChevronDown,
   type LucideIcon,
@@ -179,6 +180,7 @@ export function AdminNav({
       <div className="relative flex flex-col gap-1">
         {topItems.map(renderItem)}
         {renderItem({ href: "/theme", label: "theme", icon: Palette })}
+        {renderItem({ href: "/modelo", label: "modelo", icon: LayoutGrid })}
 
         {/* Settings group. The row only folds/unfolds — it is not a link.
             Rail: the icon opens the flyout with the group. */}

@@ -50,6 +50,7 @@ const ja: Messages = {
     dashboard: "ダッシュボード",
     links: "リンク",
     theme: "テーマ",
+    modelo: "Template",
     settings: "設定",
     profile: "プロフィール",
     myPage: "マイページ",
