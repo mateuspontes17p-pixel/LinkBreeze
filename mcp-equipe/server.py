@@ -29,6 +29,8 @@ from psycopg.rows import dict_row
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 
+import modelos
+
 DATABASE_URL = os.environ["DATABASE_URL"]
 MCP_TOKEN = os.environ["MCP_TOKEN"]
 OWNER_USERNAME = "equipe-x"
@@ -123,6 +125,7 @@ def _page_out(cur, page: dict) -> dict:
         "tema_id": page.get("theme_id"),
         "tema": tema_nome,
         "publicada": page["is_published"],
+        "modelo": page.get("model") or "inova-link",
         "total_links": n,
         "url_publica": f"https://app.inovavitrine.online/{page['slug']}",
     }
@@ -383,6 +386,65 @@ def apagar_pagina(slug: str) -> dict:
             (page["id"], _owner_id(cur)))
         c.commit()
         return {"apagada": slug, "links_removidos": n_links}
+
+
+@mcp.tool()
+def definir_modelo(slug: str, modelo: str, config: dict) -> dict:
+    """Põe uma página da equipe num dos 2 modelos dos editores: 'bento'
+    (OpenBento) ou 'inova-link' (editor da lista). Os 11 temas continuam
+    sendo montados com criar_pagina + adicionar_link.
+
+    config = o MESMO JSON que o editor envia no botão Publicar:
+    - bento: {"profile": {"name": ..., "bio": ..., "avatarUrl": ...}, "blocks": [...]}
+    - inova-link: {"nome": ..., "arroba": ..., "foto": ..., "links": [{"titulo",
+      "url", "icone", "grupo"}]}.
+    Valida no mesmo padrão do painel (só https/http, imagens png/jpeg/webp em
+    base64, cores simples, limites de tamanho), grava model + model_config e a
+    página passa a renderizar nesse modelo. Não publica sozinha: use
+    publicar_pagina. Só escreve no painel DEV (páginas da equipe)."""
+    validado = modelos.validar_config(modelo, config)
+    with _conn() as c, c.cursor() as cur:
+        page = _get_page(cur, slug)
+        cur.execute(
+            "UPDATE inovalink.pages SET model = %s, model_config = %s "
+            "WHERE id = %s RETURNING *",
+            (validado["modelo"], validado["json"], page["id"]))
+        page = cur.fetchone()
+        c.commit()
+        out = _page_out(cur, page)
+        out["resumo"] = modelos.resumo(validado["modelo"], validado["config"])
+        return out
+
+
+@mcp.tool()
+def ler_modelo(slug: str, incluir_config: bool = False) -> dict:
+    """Lê o modelo da página (bento ou inova-link) e um resumo da configuração
+    gravada. Com incluir_config=true devolve também o JSON completo (pode ser
+    grande, por causa das imagens)."""
+    with _conn() as c, c.cursor() as cur:
+        page = _get_page(cur, slug)
+        modelo = page.get("model") or "inova-link"
+        texto = page.get("model_config")
+        out = {
+            "slug": page["slug"],
+            "modelo": modelo,
+            "publicada": page["is_published"],
+            "url_publica": f"https://app.inovavitrine.online/{page['slug']}",
+            "tem_config": bool(texto),
+        }
+        if not texto:
+            out["renderiza_no_modelo"] = False
+            return out
+        lida = modelos.ler_config_guardada(modelo, texto)
+        out["renderiza_no_modelo"] = lida is not None
+        if lida is None:
+            out["aviso"] = ("A configuração gravada está inválida para este "
+                            "modelo; a página aparece no formato comum.")
+            return out
+        out["resumo"] = modelos.resumo(modelo, lida["config"])
+        if incluir_config:
+            out["config"] = lida["config"]
+        return out
 
 
 # ---------- autenticação + subida ----------
