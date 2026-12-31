@@ -51,6 +51,7 @@ const de: Messages = {
     dashboard: "Dashboard",
     links: "Links",
     theme: "Theme",
+    modelo: "Template",
     settings: "Einstellungen",
     profile: "Profil",
     myPage: "Meine Seite",

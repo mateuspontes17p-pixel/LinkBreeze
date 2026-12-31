@@ -1,4 +1,7 @@
 import * as React from "react";
+import { lerConfigGuardada } from "@/lib/inova/modelo-pagina";
+import { ModeloBento } from "@/components/inova/ModeloBento";
+import { ModeloLista } from "@/components/inova/ModeloLista";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -181,6 +184,17 @@ export default async function PublicPage({ params, searchParams }: PageProps) {
 
   if (!page) {
     notFound();
+  }
+
+  // Fase 2 do painel Inova Link: página publicada por um dos editores de modelo
+  // (Bento ou lista). Sem configuração válida, cai no desenho de sempre.
+  const modeloPublicado = lerConfigGuardada(page.model, page.modelConfig);
+  if (modeloPublicado) {
+    return modeloPublicado.modelo === "bento" ? (
+      <ModeloBento config={modeloPublicado.config} />
+    ) : (
+      <ModeloLista config={modeloPublicado.config} />
+    );
   }
 
   // ── Server-side pageview recording (best-effort) ───────────────────────

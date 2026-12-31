@@ -115,6 +115,11 @@ export const pages = inovalink.table("pages", {
   title: text("title").notNull().default(""),        // display name
   bio: text("bio").notNull().default(""),
   avatarUrl: text("avatar_url"),
+  // Fase 2 do painel Inova Link: qual modelo desenha a página pública.
+  // 'inova-link' = lista (Linkfolio); 'bento' = grade do OpenBento.
+  // modelConfig = JSON publicado pelo editor do modelo (NULL = desenho padrão).
+  model: text("model").notNull().default("inova-link"),
+  modelConfig: text("model_config"),
   bannerUrl: text("banner_url"), // hero/banner profile layouts (1.3)
   badgeText: text("badge_text"),
   socialLinks: text("social_links").notNull().default("[]"), // JSON array

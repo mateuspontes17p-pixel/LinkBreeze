@@ -207,6 +207,9 @@ export async function createPage(data: CreatePageInput): Promise<PageRow> {
 }
 
 export interface UpdatePageInput {
+  /** Fase 2 do painel: modelo da página ("inova-link" | "bento") e o JSON publicado pelo editor. */
+  model?: "inova-link" | "bento";
+  modelConfig?: string | null;
   slug?: string;
   title?: string;
   bio?: string;
