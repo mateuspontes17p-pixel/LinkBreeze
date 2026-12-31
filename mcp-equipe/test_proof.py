@@ -74,6 +74,32 @@ async def main():
             gone = await session.call_tool("ler_pagina", {"slug": "x-teste-mcp"})
             print(f"--- ler_pagina após apagar: isError={gone.isError} (esperado True)")
             assert gone.isError
+
+            # --- 13 modelos: definir_modelo / ler_modelo (Bento e Inova Link) ---
+            assert {"definir_modelo", "ler_modelo"} <= {t.name for t in tools.tools}
+            await session.call_tool("criar_pagina", {
+                "slug": "x-teste-modelo", "titulo": "Teste modelo"})
+            r = await session.call_tool("definir_modelo", {
+                "slug": "x-teste-modelo", "modelo": "bento", "config": {
+                    "profile": {"name": "Prova"},
+                    "blocks": [{"id": "a", "type": "TEXT", "title": "Oi",
+                                "colSpan": 2, "rowSpan": 1}]}})
+            assert not r.isError, r
+            r = await session.call_tool("definir_modelo", {
+                "slug": "x-teste-modelo", "modelo": "inova-link", "config": {
+                    "nome": "Prova", "links": [
+                        {"titulo": "Zap", "url": "https://wa.me/5543998073435"}]}})
+            assert not r.isError, r
+            ruim = await session.call_tool("definir_modelo", {
+                "slug": "x-teste-modelo", "modelo": "inova-link", "config": {
+                    "nome": "Prova", "links": [
+                        {"titulo": "X", "url": "javascript:alert(1)"}]}})
+            assert ruim.isError
+            lido = json.loads((await session.call_tool(
+                "ler_modelo", {"slug": "x-teste-modelo"})).content[0].text)
+            assert lido["modelo"] == "inova-link" and lido["renderiza_no_modelo"]
+            await session.call_tool("apagar_pagina", {"slug": "x-teste-modelo"})
+            print("PROVA MODELOS: OK")
             print("PROVA COMPLETA: OK")
 
 
