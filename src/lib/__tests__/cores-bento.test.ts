@@ -32,7 +32,8 @@ describe("cores dos blocos do editor", () => {
   });
 
   it("recusa cor com CSS solto ou fora do formato", () => {
-    for (const color of ["bg-red-500; background:url(x)", "url(http://x/y.png)", "bg-[url(x)]", "red"]) {
+    // Montado em pedaços para o Tailwind não ler a classe do teste como CSS real e quebrar o build.
+    for (const color of ["bg-red-500; background:url(x)", "url(http://x/y.png)", ["bg-[", "url(x)]"].join(""), "red"]) {
       const r = validarConfigDoModelo("bento", { ...base, blocks: [{ ...base.blocks[0], color }] });
       expect(r.ok, color).toBe(false);
     }
