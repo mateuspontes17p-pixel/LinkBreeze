@@ -29,6 +29,8 @@ _RE_HEX = re.compile(r"#[0-9a-f]{3,8}", re.I)
 _RE_FUNCAO = re.compile(r"(rgb|hsl)a?\([\d\s.,%/-]+\)", re.I)
 _RE_NOME = re.compile(r"[a-z]{3,20}", re.I)
 _RE_DEGRADE = re.compile(r"(linear|radial)-gradient\([#a-z0-9\s.,%()/-]+\)", re.I)
+_RE_CLASSE_FUNDO = re.compile(r"bg-[a-z0-9\[\]#-]+(\s+(from|via|to)-[a-z0-9\[\]#-]+){0,3}", re.I)
+_RE_CLASSE_TEXTO = re.compile(r"text-[a-z0-9\[\]#-]+", re.I)
 _RE_PROIBIDO = re.compile(r"url\s*\(|expression|;|[{}<>\\]", re.I)
 
 
@@ -61,6 +63,18 @@ def _fundo_css(v: str) -> str:
     raise ValueError("Fundo inválido")
 
 
+def _classe_fundo(v: str) -> str:
+    if len(v) > 120 or not _RE_CLASSE_FUNDO.fullmatch(v):
+        raise ValueError("Cor inválida")
+    return v
+
+
+def _classe_texto(v: str) -> str:
+    if len(v) > 40 or not _RE_CLASSE_TEXTO.fullmatch(v):
+        raise ValueError("Cor de texto inválida")
+    return v
+
+
 UrlSegura = Annotated[str, StringConstraints(max_length=2048), AfterValidator(_url_segura)]
 ImagemDados = Annotated[str, AfterValidator(_imagem_dados)]
 ImagemSegura = Union[UrlSegura, ImagemDados]
@@ -75,6 +89,11 @@ def _texto(maximo: int):
 
 
 # ───────────── Bento (OpenBento) ─────────────
+class PosicaoMidia(BaseModel):
+    x: Annotated[float, Field(ge=0, le=100)]
+    y: Annotated[float, Field(ge=0, le=100)]
+
+
 class BlocoBento(BaseModel):
     id: Annotated[str, StringConstraints(min_length=1, max_length=80)]
     type: Literal["LINK", "TEXT", "MEDIA", "SOCIAL", "SOCIAL_ICON", "MAP", "SPACER"]
@@ -87,13 +106,19 @@ class BlocoBento(BaseModel):
     gridColumn: Optional[Annotated[int, Field(strict=True, ge=1, le=9)]] = None
     gridRow: Optional[Annotated[int, Field(strict=True, ge=1, le=500)]] = None
     customBackground: Optional[FundoCss] = None
-    textColor: Optional[Literal["text-black", "text-white"]] = None
+    color: Optional[Annotated[str, AfterValidator(_classe_fundo)]] = None
+    textColor: Optional[Annotated[str, AfterValidator(_classe_texto)]] = None
+    mediaPosition: Optional["PosicaoMidia"] = None
     socialPlatform: Optional[_texto(40)] = None
     socialHandle: Optional[_texto(200)] = None
 
 
 class AvatarStyleBento(BaseModel):
     shape: Optional[Literal["circle", "square", "rounded"]] = None
+    shadow: Optional[bool] = None
+    border: Optional[bool] = None
+    borderColor: Optional[CorCss] = None
+    borderWidth: Optional[Annotated[float, Field(ge=0, le=12)]] = None
 
 
 class PerfilBento(BaseModel):
@@ -104,6 +129,7 @@ class PerfilBento(BaseModel):
     primaryColor: _texto(40) = "gray"
     backgroundColor: Optional[CorCss] = None
     backgroundImage: Optional[ImagemOuVazia] = None
+    backgroundBlur: Optional[Annotated[float, Field(ge=0, le=40)]] = None
     avatarStyle: Optional[AvatarStyleBento] = None
 
 

@@ -44,6 +44,21 @@ def test_bento_valido_normaliza():
     assert modelos.resumo("bento", r["config"])["tipos"] == {"LINK": 1, "TEXT": 1}
 
 
+def test_bento_formato_do_editor_cores_e_midia():
+    c = bento_ok()
+    c["blocks"][0].update(color="bg-red-500", textColor="text-[#1B2A24]", mediaPosition={"x": 30, "y": 70})
+    c["blocks"][1].update(color="bg-gradient-to-br from-orange-400 to-rose-400", textColor="text-brand")
+    c["profile"]["avatarStyle"] = {"shape": "rounded", "shadow": True, "border": True, "borderColor": "#ffffff", "borderWidth": 4}
+    r = modelos.validar_config("bento", c)
+    assert r["config"]["blocks"][0]["color"] == "bg-red-500"
+    assert r["config"]["blocks"][0]["mediaPosition"] == {"x": 30, "y": 70}
+    for ruim in ("bg-red-500; background:url(x)", "url(http://x/y.png)", "red"):
+        c2 = bento_ok()
+        c2["blocks"][0]["color"] = ruim
+        with pytest.raises(ValueError, match="Configuração inválida"):
+            modelos.validar_config("bento", c2)
+
+
 def test_lista_valida_com_padroes():
     r = modelos.validar_config("inova-link", lista_ok())
     assert r["config"]["links"][1]["grupo"] == "socialnetwork"
