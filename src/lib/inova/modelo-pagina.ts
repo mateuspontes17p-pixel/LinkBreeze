@@ -12,6 +12,7 @@
  * antes de ir ao banco ou à página pública.
  */
 import { z } from "zod";
+import { CLASSE_FUNDO, CLASSE_TEXTO } from "./cores-bento";
 
 export const MODELOS = ["bento", "inova-link"] as const;
 export type Modelo = (typeof MODELOS)[number];
@@ -74,7 +75,12 @@ const blocoBento = z.object({
   gridColumn: z.number().int().min(1).max(9).optional(),
   gridRow: z.number().int().min(1).max(500).optional(),
   customBackground: fundoCss.optional(),
-  textColor: z.enum(["text-black", "text-white"]).optional(),
+  /** Cor do cartão no formato do editor (`bg-red-500`, `bg-[#1B2A24]`, degradê). */
+  color: z.string().max(120).regex(CLASSE_FUNDO, "Cor inválida").optional(),
+  /** Cor do texto no formato do editor (`text-white`, `text-gray-900`, `text-[#1B2A24]`, `text-brand`). */
+  textColor: z.string().max(40).regex(CLASSE_TEXTO, "Cor de texto inválida").optional(),
+  /** Enquadramento da imagem do cartão, em % (0 a 100). */
+  mediaPosition: z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) }).optional(),
   socialPlatform: texto(40).optional(),
   socialHandle: texto(200).optional(),
 });
@@ -88,8 +94,15 @@ export const bentoSchema = z.object({
     primaryColor: z.string().max(40).default("gray"),
     backgroundColor: corCss.optional(),
     backgroundImage: imagemOuVazia.optional(),
+    backgroundBlur: z.number().min(0).max(40).optional(),
     avatarStyle: z
-      .object({ shape: z.enum(["circle", "square", "rounded"]).default("circle") })
+      .object({
+        shape: z.enum(["circle", "square", "rounded"]).default("circle"),
+        shadow: z.boolean(),
+        border: z.boolean(),
+        borderColor: corCss,
+        borderWidth: z.number().min(0).max(12),
+      })
       .partial()
       .optional(),
   }),
