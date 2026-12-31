@@ -58,6 +58,7 @@ const en = {
     dashboard: "Dashboard",
     links: "Links",
     theme: "Theme",
+    modelo: "Template",
     settings: "Settings",
     profile: "Profile",
     myPage: "My page",

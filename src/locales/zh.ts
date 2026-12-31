@@ -51,6 +51,7 @@ const zh: Messages = {
     dashboard: "仪表盘",
     links: "链接",
     theme: "主题",
+    modelo: "Template",
     settings: "设置",
     profile: "个人资料",
     myPage: "我的页面",

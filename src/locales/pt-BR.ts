@@ -51,6 +51,7 @@ const ptBR: Messages = {
     dashboard: "Painel",
     links: "Links",
     theme: "Tema",
+    modelo: "Modelo",
     settings: "Configurações",
     profile: "Perfil",
     myPage: "Minha página",

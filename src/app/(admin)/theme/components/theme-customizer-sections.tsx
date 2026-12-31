@@ -34,6 +34,7 @@ import {
   PROFILE_LAYOUTS,
   TEXT_ANIMATIONS,
 } from "../theme-constants";
+import { THEME_EDITOR_VISIBLE } from "./theme-editor-visibility";
 
 export type SetFn = (patch: Partial<CustomizerState>) => void;
 
@@ -58,7 +59,7 @@ export function BackgroundSection({
     // video: angle shapes the fallback gradient shown when the video can't load
     type === "video";
   // video: colors define the fallback gradient behind/around the video
-  const showValue = type !== "image" && type !== "gif";
+  const showValue = THEME_EDITOR_VISIBLE.backgroundColorList && type !== "image" && type !== "gif";
   const showMedia = type === "image" || type === "gif" || type === "video";
   const showOverlay = type === "image" || type === "gif" || type === "video";
   const isVideo = type === "video";
@@ -218,8 +219,8 @@ export function ColorsSection({ s, set }: { s: CustomizerState; set: SetFn }) {
         <ColorField label={t("secondary")} name="secondaryColor" value={s.secondaryColor} onChange={(v) => set({ secondaryColor: v })} />
         <ColorField label={t("text")} name="textColor" value={s.textColor} onChange={(v) => set({ textColor: v })} />
         <ColorField label={t("mutedText")} name="mutedTextColor" value={s.mutedTextColor} onChange={(v) => set({ mutedTextColor: v })} />
-        <ColorField label={t("cardBackground")} name="cardBackground" value={s.cardBackground} onChange={(v) => set({ cardBackground: v })} allowRgba />
-        <ColorField label={t("cardBorder")} name="cardBorderColor" value={s.cardBorderColor} onChange={(v) => set({ cardBorderColor: v })} allowRgba />
+        <ColorField label={t("cardBackground")} name="cardBackground" value={s.cardBackground} onChange={(v) => set({ cardBackground: v })} allowRgba={THEME_EDITOR_VISIBLE.cardBackgroundOpacity} />
+        {THEME_EDITOR_VISIBLE.cardBorderColor ? <ColorField label={t("cardBorder")} name="cardBorderColor" value={s.cardBorderColor} onChange={(v) => set({ cardBorderColor: v })} allowRgba /> : null}
       </div>
     </section>
   );
@@ -320,14 +321,17 @@ export function TypographySection({
       {fontFaceCss ? (
         <style dangerouslySetInnerHTML={{ __html: fontFaceCss }} />
       ) : null}
-      <FontUploadField
+      {THEME_EDITOR_VISIBLE.fontUpload ? (
+<FontUploadField
         fonts={customFonts}
         themes={themes}
         onUploaded={() => onFontUploaded?.()}
         onDeleted={() => onFontDeleted?.()}
       />
+) : null}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <SliderField
+        {THEME_EDITOR_VISIBLE.fontScale ? (
+<SliderField
           label={t("fontScale")}
           name="fontScale"
           value={parseInt(s.fontScale, 10) || 100}
@@ -336,14 +340,18 @@ export function TypographySection({
           max={150}
           unit="%"
         />
-        <SelectField
+) : null}
+        {THEME_EDITOR_VISIBLE.fontWeight ? (
+<SelectField
           label={t("weight")}
           name="fontWeight"
           value={s.fontWeight}
           onChange={(v) => set({ fontWeight: v })}
           options={FONT_WEIGHTS}
         />
-        <SliderField
+) : null}
+        {THEME_EDITOR_VISIBLE.letterSpacing ? (
+<SliderField
           label={t("letterSpacing")}
           name="letterSpacing"
           value={parseFloat(s.letterSpacing) || 0}
@@ -352,10 +360,12 @@ export function TypographySection({
           max={5}
           step={0.5}
         />
+) : null}
       </div>
 
       {/* Separate card font — off by default, cards inherit the site font. */}
-      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card/50 p-4">
+      {THEME_EDITOR_VISIBLE.cardFont ? (
+<div className="flex flex-col gap-3 rounded-xl border border-border bg-card/50 p-4">
         <ToggleField
           label={t("cardFontToggle")}
           name="cardFontEnabled"
@@ -374,6 +384,7 @@ export function TypographySection({
           </div>
         ) : null}
       </div>
+      ) : null}
     </section>
   );
 }
@@ -391,13 +402,15 @@ export function CardStyleSection({ s, set }: { s: CustomizerState; set: SetFn })
           onChange={(v) => set({ linkStyle: v })}
           options={LINK_STYLES}
         />
-        <SelectField
+        {THEME_EDITOR_VISIBLE.hoverEffect ? (
+<SelectField
           label={t("hoverEffect")}
           name="hoverEffect"
           value={s.hoverEffect}
           onChange={(v) => set({ hoverEffect: v })}
           options={HOVER_EFFECTS}
         />
+) : null}
         <SelectField
           label={t("buttonSize")}
           name="buttonSize"
@@ -405,7 +418,8 @@ export function CardStyleSection({ s, set }: { s: CustomizerState; set: SetFn })
           onChange={(v) => set({ buttonSize: v })}
           options={BUTTON_SIZES}
         />
-        <SliderField
+        {THEME_EDITOR_VISIBLE.cornerRadius ? (
+<SliderField
           label={t("cornerRadius")}
           name="radius"
           value={s.radius === "auto" ? "auto" : parseInt(s.radius, 10) || 0}
@@ -415,7 +429,9 @@ export function CardStyleSection({ s, set }: { s: CustomizerState; set: SetFn })
           unit="px"
           autoValue="auto"
         />
-        <SliderField
+) : null}
+        {THEME_EDITOR_VISIBLE.borderWidth ? (
+<SliderField
           label={t("borderWidth")}
           name="borderWidth"
           value={parseInt(s.borderWidth, 10) || 0}
@@ -425,15 +441,18 @@ export function CardStyleSection({ s, set }: { s: CustomizerState; set: SetFn })
           step={1}
           unit="px"
         />
-        <SelectField
+) : null}
+        {THEME_EDITOR_VISIBLE.shadow ? (
+<SelectField
           label={t("shadow")}
           name="shadowStrength"
           value={s.shadowStrength}
           onChange={(v) => set({ shadowStrength: v })}
           options={SHADOW_STRENGTHS}
         />
+) : null}
       </div>
-      {s.linkStyle === "glass" || s.linkStyle === "neon" ? (
+      {THEME_EDITOR_VISIBLE.glassBlur && (s.linkStyle === "glass" || s.linkStyle === "neon") ? (
         <SliderField
           label={t("glassBlur")}
           name="blur"
@@ -516,7 +535,8 @@ export function LayoutSection({ s, set }: { s: CustomizerState; set: SetFn }) {
     <section className="flex flex-col gap-4">
       <h3 className="text-sm font-semibold">{t("layout")}</h3>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <SliderField
+        {THEME_EDITOR_VISIBLE.containerWidth ? (
+<SliderField
           label={t("containerWidth")}
           name="containerWidth"
           value={parseInt(s.containerWidth, 10) || 540}
@@ -526,6 +546,7 @@ export function LayoutSection({ s, set }: { s: CustomizerState; set: SetFn }) {
           step={10}
           unit="px"
         />
+) : null}
         <SelectField
           label={t("alignment")}
           name="alignment"
@@ -533,22 +554,26 @@ export function LayoutSection({ s, set }: { s: CustomizerState; set: SetFn }) {
           onChange={(v) => set({ alignment: v })}
           options={ALIGNMENTS}
         />
-        <SelectField
+        {THEME_EDITOR_VISIBLE.density ? (
+<SelectField
           label={t("density")}
           name="density"
           value={s.density}
           onChange={(v) => set({ density: v })}
           options={DENSITIES}
         />
+) : null}
       </div>
-      <SelectField
+      {THEME_EDITOR_VISIBLE.profileLayoutInLinks ? (
+<SelectField
         label={t("profileLayout")}
         name="profileLayout"
         value={s.profileLayout}
         onChange={(v) => set({ profileLayout: v })}
         options={PROFILE_LAYOUTS}
       />
-      {s.profileLayout === "hero" || s.profileLayout === "banner" ? (
+) : null}
+      {THEME_EDITOR_VISIBLE.profileLayoutInLinks && (s.profileLayout === "hero" || s.profileLayout === "banner") ? (
         <p className="text-[11px] text-muted-foreground">{t("setTheBannerImageOnTheProfilePageBannerI")}</p>
       ) : null}
     </section>
@@ -589,14 +614,17 @@ export function ProfileSection({ s, set }: { s: CustomizerState; set: SetFn }) {
           onChange={(v) => set({ avatarShape: v })}
           options={AVATAR_SHAPES}
         />
-        <SelectField
+        {THEME_EDITOR_VISIBLE.avatarBorder ? (
+<SelectField
           label={t("avatarBorder")}
           name="avatarBorder"
           value={s.avatarBorder}
           onChange={(v) => set({ avatarBorder: v })}
           options={AVATAR_BORDERS}
         />
-        <SliderField
+) : null}
+        {THEME_EDITOR_VISIBLE.avatarSize ? (
+<SliderField
           label={t("avatarSize")}
           name="avatarSize"
           value={s.avatarSize === "auto" ? "auto" : parseInt(s.avatarSize, 10) || 0}
@@ -607,19 +635,24 @@ export function ProfileSection({ s, set }: { s: CustomizerState; set: SetFn }) {
           unit="px"
           autoValue="auto"
         />
-        <ToggleField
+) : null}
+        {THEME_EDITOR_VISIBLE.avatarFloat ? (
+<ToggleField
           label={t("floatingAvatar")}
           name="avatarFloat"
           checked={s.avatarFloat === "true"}
           onChange={(v) => set({ avatarFloat: v ? "true" : "false" })}
         />
-        <SelectField
+) : null}
+        {THEME_EDITOR_VISIBLE.displayNameAnimation ? (
+<SelectField
           label={t("displayNameAnimation")}
           name="textAnimation"
           value={s.textAnimation}
           onChange={(v) => set({ textAnimation: v })}
           options={TEXT_ANIMATIONS}
         />
+) : null}
       </div>
     </section>
   );

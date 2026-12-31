@@ -33,6 +33,7 @@ import {
   ProfileSection,
 } from "./theme-customizer-sections";
 import type { CustomFontMeta } from "@/lib/custom-fonts";
+import { THEME_EDITOR_VISIBLE } from "./theme-editor-visibility";
 
 /** Shape of the controlled customizer state (strings, matching the form fields). */
 export type CustomizerState = {
@@ -144,7 +145,7 @@ function normalizeOverlayScale(raw: string | null | undefined): string {
   return String(Math.round(num <= 1 ? num * 100 : num));
 }
 
-const TABS = [
+const ALL_TABS = [
   { id: "background", label: "tabBackground" },
   { id: "typography", label: "tabTypography" },
   { id: "links", label: "tabLinks" },
@@ -152,7 +153,10 @@ const TABS = [
   { id: "effects", label: "tabEffects" },
 ] as const;
 
-type TabId = (typeof TABS)[number]["id"];
+// Fase 1 do painel Inova Link: a aba Efeitos fica escondida (ver theme-editor-visibility.ts).
+const TABS = ALL_TABS.filter((tab) => tab.id !== "effects" || THEME_EDITOR_VISIBLE.tabEffects);
+
+type TabId = (typeof ALL_TABS)[number]["id"];
 
 export function ThemeCustomizer({
   active,
@@ -325,16 +329,18 @@ export function ThemeCustomizer({
             {tab === "links" ? (
               <>
                 <CardStyleSection s={state} set={set} />
-                <div className="mt-6">
-                  <DividerSection s={state} set={set} />
-                </div>
+                {THEME_EDITOR_VISIBLE.divider ? (
+                  <div className="mt-6">
+                    <DividerSection s={state} set={set} />
+                  </div>
+                ) : null}
                 <div className="mt-6">
                   <LayoutSection s={state} set={set} />
                 </div>
               </>
             ) : null}
             {tab === "profile" ? <ProfileSection s={state} set={set} /> : null}
-            {tab === "effects" ? <EffectsSection s={state} set={set} /> : null}
+            {tab === "effects" && THEME_EDITOR_VISIBLE.tabEffects ? <EffectsSection s={state} set={set} /> : null}
           </div>
 
           {/* Theme visualizer — sticky on wide screens */}

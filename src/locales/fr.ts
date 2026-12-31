@@ -51,6 +51,7 @@ const fr: Messages = {
     dashboard: "Tableau de bord",
     links: "Liens",
     theme: "Thème",
+    modelo: "Template",
     settings: "Paramètres",
     profile: "Profil",
     myPage: "Ma page",

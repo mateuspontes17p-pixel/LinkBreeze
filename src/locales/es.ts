@@ -51,6 +51,7 @@ const es: Messages = {
     dashboard: "Panel",
     links: "Enlaces",
     theme: "Tema",
+    modelo: "Template",
     settings: "Configuración",
     profile: "Perfil",
     myPage: "Mi página",
